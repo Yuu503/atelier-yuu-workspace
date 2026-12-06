@@ -9,10 +9,10 @@ Issue Form [`.github/ISSUE_TEMPLATE/activity-log.yml`](../../../.github/ISSUE_TE
 ## 正本と参照先
 
 - Issue Form: `.github/ISSUE_TEMPLATE/activity-log.yml`
-- 登録条件と API/CLI 手順: `docs/procedures/activity-log-issue-registration.md`
-- 活動の正本: `content/activity-log/YYYY/YYYY-MM.md`
-- 記録規約: `docs/policies/activity-log-guidelines.md`
-- 更新対象月の実例: `content/activity-log/2026/2026-11.md`
+- 登録条件と API/CLI 手順: `Website/docs/procedures/activity-log-issue-registration.md`
+- 活動の正本: `Website/content/activity-log/YYYY/YYYY-MM.md`
+- 記録規約: `Website/docs/policies/activity-log-guidelines.md`
+- 更新対象月の実例: `Website/content/activity-log/2026/2026-11.md`
 
 リポジトリルートからの相対パスです。月次 Markdown の既存形式と活動記録の規約を優先します。
 
@@ -33,7 +33,7 @@ Issue Form [`.github/ISSUE_TEMPLATE/activity-log.yml`](../../../.github/ISSUE_TE
 
 ## AI の調査・選別・登録手順
 
-1. **正本と情報源を確認する**: `docs/policies/activity-log-guidelines.md` と Issue Form YAML を読みます。依頼された対象日について、利用を許可された会話・実行記録・リポジトリ・Issue/PR/commit・設計文書などを調べ、日付と活動内容の根拠を特定します。Atelier Yuu と Ateliers の管理プロジェクトは、アクセスを許可された Private の情報源も利用できます。外部プロジェクトは公開済み情報に限り、外部 Private は情報を取得できても対象外です。調査で得た事実と、本人・依頼元からの報告を区別します。
+1. **正本と情報源を確認する**: `Website/docs/policies/activity-log-guidelines.md` と Issue Form YAML を読みます。依頼された対象日について、利用を許可された会話・実行記録・リポジトリ・Issue/PR/commit・設計文書などを調べ、日付と活動内容の根拠を特定します。Atelier Yuu と Ateliers の管理プロジェクトは、アクセスを許可された Private の情報源も利用できます。外部プロジェクトは公開済み情報に限り、外部 Private は情報を取得できても対象外です。調査で得た事実と、本人・依頼元からの報告を区別します。
 2. **取得状態を分類する**: 情報源を確認しても対象となる活動がなければ `活動なし` とします。必要な情報源へアクセスできない、結果が不完全などの場合は `取得失敗` とします。両者を混同せず、いずれも記録・Issueを作らず依頼元へ報告します。
 3. **活動を選別する**: 技術的な設計開発、調査学習、PoC・実験、技術選定、環境・プロセス・品質改善、AI協働研究、技術文書・規約、技術的障害調査など、規約の対象に該当するか確認します。単純な更新・インストール、ファイル整理、事務、技術知見を伴わない運用は原則除外します。作業の種類ではなく、確認できた技術的な目的・内容・価値で判断します。Atelier Yuu と Ateliers の管理プロジェクトは開発段階や Private 設定だけで除外・保留・過度な一般化をせず、外部 Private は除外し、所属・公開範囲が不明なら保留します。業務・顧客情報、認証情報、秘密情報、内部パス、守秘義務の対象、許可されない第三者情報は除外します。
 4. **関連する活動を集約する**: 同じ対象・目的に向けた一連の作業は、取り組みの技術的な価値と、実際に行った範囲を保ってまとめます。1日3項目程度を目安としますが、件数を埋めるための項目を作らず、該当活動がなければ登録しません。
@@ -101,7 +101,7 @@ Issue Form [`.github/ISSUE_TEMPLATE/activity-log.yml`](../../../.github/ISSUE_TE
 
 ### 月次正本の存在・取得状態
 
-対象日のファイル `content/activity-log/YYYY/YYYY-MM.md` は、次の3状態で判定します。
+対象日のファイル `Website/content/activity-log/YYYY/YYYY-MM.md` は、次の3状態で判定します。
 
 | 状態 | 確認条件 | 登録判断 |
 | --- | --- | --- |
@@ -114,15 +114,15 @@ Issue Form [`.github/ISSUE_TEMPLATE/activity-log.yml`](../../../.github/ISSUE_TE
 確認順序は次のとおりです。
 
 1. 対象月ファイルを読みます。存在すれば内容を確認し、404以外のエラーは `確認不能` とします。
-2. ファイル取得が404なら、親の年ディレクトリ `content/activity-log/YYYY/` を同じrevisionで完全に列挙します。対象ファイルが一覧にない場合だけ `不存在確認済み` です。一覧に対象ファイルがあるのに本文を取得できない場合は `確認不能` です。
-3. 年ディレクトリ自体が404なら、上位の `content/activity-log/` を完全に列挙します。対象年ディレクトリがない場合は新規年の月次ファイル不存在を確定できます。年ディレクトリが一覧にあるのに取得できない、または上位一覧が不完全なら `確認不能` です。
-4. `content/activity-log/` 自体が欠落・取得不能なら構成異常またはアクセス障害の可能性があるため `確認不能` として止めます。正本の基底ディレクトリがない状態を新規年とはみなしません。
+2. ファイル取得が404なら、親の年ディレクトリ `Website/content/activity-log/YYYY/` を同じrevisionで完全に列挙します。対象ファイルが一覧にない場合だけ `不存在確認済み` です。一覧に対象ファイルがあるのに本文を取得できない場合は `確認不能` です。
+3. 年ディレクトリ自体が404なら、上位の `Website/content/activity-log/` を完全に列挙します。対象年ディレクトリがない場合は新規年の月次ファイル不存在を確定できます。年ディレクトリが一覧にあるのに取得できない、または上位一覧が不完全なら `確認不能` です。
+4. `Website/content/activity-log/` 自体が欠落・取得不能なら構成異常またはアクセス障害の可能性があるため `確認不能` として止めます。正本の基底ディレクトリがない状態を新規年とはみなしません。
 
 具体例:
 
-- **新規月（2026-12-01）**: `content/activity-log/2026/2026-12.md` が404でも、`content/activity-log/2026/` の完全な一覧に `2026-12.md` がない場合に限り `不存在確認済み` です。November 2026のファイルを取得できたことだけでは12月の不存在を証明しません。
-- **新規年（2027-01-01）**: 月次ファイルと `content/activity-log/2027/` が404の場合、`content/activity-log/` の完全な一覧に `2027/` がないことを確認できれば `不存在確認済み` です。正本の基底ディレクトリが404、権限不足、または一覧の切り詰めがあれば `確認不能` です。
-- **既存月**: `content/activity-log/2026/2026-11.md` を取得できたら内容から `2026-11-30` の見出しを探します。ファイルが存在して対象日見出しがなければ、新規追加では未記録、訂正では対象不足です。ファイル自体が存在するため「月次ファイル不存在」ではありません。
+- **新規月（2026-12-01）**: `Website/content/activity-log/2026/2026-12.md` が404でも、`Website/content/activity-log/2026/` の完全な一覧に `2026-12.md` がない場合に限り `不存在確認済み` です。November 2026のファイルを取得できたことだけでは12月の不存在を証明しません。
+- **新規年（2027-01-01）**: 月次ファイルと `Website/content/activity-log/2027/` が404の場合、`Website/content/activity-log/` の完全な一覧に `2027/` がないことを確認できれば `不存在確認済み` です。正本の基底ディレクトリが404、権限不足、または一覧の切り詰めがあれば `確認不能` です。
+- **既存月**: `Website/content/activity-log/2026/2026-11.md` を取得できたら内容から `2026-11-30` の見出しを探します。ファイルが存在して対象日見出しがなければ、新規追加では未記録、訂正では対象不足です。ファイル自体が存在するため「月次ファイル不存在」ではありません。
 - **確認不能の404**: 対象ファイルが404でも、親ディレクトリの一覧が403/404/通信失敗、ページング未処理、1000件上限、一覧と対象パスの不一致なら登録を見送ります。AIの利用可能な読取機能で完全性を確かめられない場合も同様です。
 
 この登録手順は月次ファイルを生成・更新しません。`不存在確認済み` で新規 Issue を登録できる場合でも、ファイル作成は後続の Validator と Task Handler に委ねます。すべての登録条件、公開品質チェック、既存 open/closed Issue の重複確認は引き続き必須です。
@@ -162,19 +162,19 @@ Issue Form の入力欄は各 `label` を `###` 見出しにして Issue 本文�
 }
 ```
 
-REST API は `POST /repos/Yuu503/atelier-yuu-website/issues` を使います。GitHub REST API は `type`（Issue Type 名）と `labels`（ラベル名配列）を受け付けます。クライアントが Type を公開・指定できる場合は `Operation` を渡します。Type を指定できないクライアントでも、Type を省略して実際に Issue を登録できます。作成・更新機能の公開引数に Type がない接続では、Type が設定できないことを理由に登録を見送らないでください。
+REST API は `POST /repos/Yuu503/atelier-yuu-workspace/issues` を使います。GitHub REST API は `type`（Issue Type 名）と `labels`（ラベル名配列）を受け付けます。クライアントが Type を公開・指定できる場合は `Operation` を渡します。Type を指定できないクライアントでも、Type を省略して実際に Issue を登録できます。作成・更新機能の公開引数に Type がない接続では、Type が設定できないことを理由に登録を見送らないでください。
 
 作成応答だけで成功とせず、登録後に Issue を再取得し、タイトル・本文・`activity-log` と `automated` のラベルが要求どおりか確認します。Type は再取得データで確認できる場合に確認します。Type が未設定であることを信頼できる応答で確認した場合は省略可として続行し、Type 情報自体を取得できない場合はその理由を結果報告に記載します。タイトル・本文・必須ラベルを再取得できない、または不一致の場合は検証済みとして扱わず報告します。
 
 ```bash
-gh issue create --repo Yuu503/atelier-yuu-website \
+gh issue create --repo Yuu503/atelier-yuu-workspace \
   --title "Activity Log 更新依頼 - 2026-11-29" \
   --body-file <本文ファイル> \
   --type "Operation" \
   --label "activity-log,automated"
 ```
 
-Type を指定できないクライアントでは、上記の `--type "Operation"` を省略して登録します。作成後は `gh issue view ISSUE_NUMBER --repo Yuu503/atelier-yuu-website --json title,body,labels,url` などで再取得し、タイトル・本文・必須ラベルを確認します。Type も取得できるクライアントでは `issueType` または REST 応答の `type.name` を確認し、設定済みなら `Operation` と一致することを確認します。Type が信頼できる情報で `null`／なしと確認できれば許容します。フィールドがない、応答が不完全、または取得 API が失敗した場合は「未設定」と推測せず「取得不能」と区別して報告します。
+Type を指定できないクライアントでは、上記の `--type "Operation"` を省略して登録します。作成後は `gh issue view ISSUE_NUMBER --repo Yuu503/atelier-yuu-workspace --json title,body,labels,url` などで再取得し、タイトル・本文・必須ラベルを確認します。Type も取得できるクライアントでは `issueType` または REST 応答の `type.name` を確認し、設定済みなら `Operation` と一致することを確認します。Type が信頼できる情報で `null`／なしと確認できれば許容します。フィールドがない、応答が不完全、または取得 API が失敗した場合は「未設定」と推測せず「取得不能」と区別して報告します。
 
 ## API/CLI 利用時と Validator の境界
 
