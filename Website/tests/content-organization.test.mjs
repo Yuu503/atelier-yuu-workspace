@@ -10,7 +10,9 @@ const read = async (path) => (await readFile(new URL(path, root), 'utf8')).repla
 
 test('Docusaurus publishes content/ under the existing /docs route', async () => {
   const config = await read('docusaurus.config.ts');
-  assert.match(config, /docs:\s*\{\s*path:\s*['"]content['"]\s*,\s*routeBasePath:\s*['"]docs['"]/);
+  assert.match(config, /docs:\s*\{\s*path:\s*['"]\.\.['"]\s*,\s*routeBasePath:\s*['"]docs['"]/);
+  assert.match(config, /'Website\/content\/\*\*\/\*\.\{md,mdx\}'/);
+  assert.match(config, /'Docs\/manuals\/activity-log-operations\.md'/);
 });
 
 test('public pages follow the approved category structure and contact remains independent', async () => {
@@ -207,9 +209,11 @@ test('published Activity Log month sources exactly match independent filesystem 
   assert.deepEqual(loadedPaths.sort(), monthPaths.sort(), 'loader must discover exactly the published monthly source files');
 });
 
-test('operational Activity Log manuals remain private to docs/', async () => {
+test('Activity Log methods use Workspace Docs and Website implementation contracts stay private', async () => {
+  assert.equal(await exists('../Docs/manuals/activity-log-operations.md'), true, 'Workspace recording manual should remain the source');
+  assert.equal(await exists('docs/policies/activity-log-guidelines.md'), false, 'duplicate Website recording manual should be retired');
   for (const file of [
-    'policies/activity-log-guidelines.md', 'procedures/activity-log-issue-registration.md',
+    'procedures/activity-log-issue-registration.md',
     'design/activity-log-issue-validator.md', 'design/activity-log-task-handler.md',
   ]) {
     assert.equal(await exists(`docs/${file}`), true, `docs/${file} should remain`);

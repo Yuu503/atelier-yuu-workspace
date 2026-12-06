@@ -1,4 +1,5 @@
 ---
+slug: /legal
 title: Legal and Policies
 description: Atelier Yuu のプライバシー、Cookie、利用条件、権利に関する案内。
 displayed_sidebar: legalSidebar

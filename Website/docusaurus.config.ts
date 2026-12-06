@@ -120,8 +120,13 @@ const config: Config = {
       'classic',
       {
         docs: {
-          path: 'content',
+          path: '..',
           routeBasePath: 'docs',
+          include: [
+            'Website/content/**/*.{md,mdx}',
+            'Docs/workflows/personal-practice-and-research-publication.md',
+            'Docs/manuals/activity-log-operations.md',
+          ],
           sidebarPath: './sidebars.ts',
         },
         blog: false,

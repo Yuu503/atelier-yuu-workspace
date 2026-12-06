@@ -12,4 +12,6 @@ Atelier Yuu個人の実践方法、契約依存の運用、調査知見を管理
 - [公開Activity Log記録Manual](manuals/activity-log-operations.md): 月次Markdownを正本とする個人Websiteの公開記録
 - [Activity Log更新Procedure](procedures/website-activity-log-update-procedure.md): 依頼の検証、月次正本の更新、公開確認の安全な流れ
 
+Websiteでは[個人実践・調査公開Workflow](workflows/personal-practice-and-research-publication.md)と[公開Activity Log記録Manual](manuals/activity-log-operations.md)を正本から直接表示します。Website固有のIssue Form・登録Procedure・Validator・Handler契約は `Website/` に残し、同じ責務へ統合しません。Websiteのallowlist、route、CIは[公開・CI設計](design/website-publication-and-ci-design.md)を参照してください。
+
 実際のchannel ID、接続値、活動の現在状態、Scheduler値、実行pathはLocalの該当記録に限ります。ここにある方法論の文書化は、サービス接続の確認や活動の再開許可を意味しません。
