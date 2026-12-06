@@ -27,6 +27,10 @@ test('Issue automation uses a pinned App token action, scoped permissions, and s
   assert.match(workflow, /permission-pull-requests: write/);
   assert.match(workflow, /permission-actions: read/);
   assert.match(workflow, /ref: main/);
+  const workingDirectory = workflow.match(/^\\s*working-directory:\\s*(\\S+)/mu)?.[1] ?? '.';
+  const scriptPath = workflow.match(/^\\s*run:\\s*node\\s+([^\\s]+)/mu)?.[1];
+  assert.ok(scriptPath, 'Activity Log automation script invocation is configured');
+  await readFile(new URL(`../../${workingDirectory}/${scriptPath}`, import.meta.url), 'utf8');
   assert.match(workflow, /permissions:\s*\r?\n\s*contents: read\r?\n\s*issues: read/);
 });
 
