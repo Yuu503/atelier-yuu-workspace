@@ -101,8 +101,8 @@ jobs:
             body=$(cat "$RUNNER_TEMP/route-response.html")
             if [[ "$status" != 200 ]] || [[ "$body" != *"${expected}"* ]] || [[ "$body" == *"ページが見つかりません"* ]]; then
               echo "Production route failed: route=${route} status=${status} expected=${expected}"
-              grep -o '<title[^>]*>[^<]*\\|<h1[^>]*>[^<]*' "$RUNNER_TEMP/route-response.html" | head -n 4 || true
-              grep -o 'ページが見つかりません\\|Page Not Found\\|Page not found' "$RUNNER_TEMP/route-response.html" | head -n 4 || true
+              grep -o '<title[^>]*>[^<]*\|<h1[^>]*>[^<]*' "$RUNNER_TEMP/route-response.html" | head -n 4 || true
+              grep -o 'ページが見つかりません\|Page Not Found\|Page not found' "$RUNNER_TEMP/route-response.html" | head -n 4 || true
               return 1
             fi
           }
