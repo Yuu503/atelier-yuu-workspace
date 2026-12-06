@@ -46,12 +46,12 @@ for (const [route, expectedHeading] of workspaceRoutes) {
 
 for (const [route, target] of legacyRouteTargets) {
   const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
-  const canonicalTag = html.match(/<link\\b[^>]*>/gi)?.find((tag) => /\\brel=["']?canonical["']?/i.test(tag));
-  const canonicalHref = canonicalTag?.match(/\\bhref=["']?([^"'\\s>]+)["']?/i)?.[1];
-  const robotsTag = html.match(/<meta\\b[^>]*>/gi)?.find((tag) => /\\bname=["']?robots["']?/i.test(tag));
-  const robotsContent = robotsTag?.match(/\\bcontent=["']?([^"'\\s/>]+)["']?/i)?.[1];
+  const canonicalTag = html.match(/<link\b[^>]*>/gi)?.find((tag) => /\brel=["']?canonical["']?/i.test(tag));
+  const canonicalHref = canonicalTag?.match(/\bhref=["']?([^"'\s>]+)["']?/i)?.[1];
+  const robotsTag = html.match(/<meta\b[^>]*>/gi)?.find((tag) => /\bname=["']?robots["']?/i.test(tag));
+  const robotsContent = robotsTag?.match(/\bcontent=["']?([^"'\s/>]+)["']?/i)?.[1];
   assert.equal(canonicalHref, `https://atelier-yuu.dev${target}`, `Legacy route has an incorrect canonical URL: /${route}`);
-  assert.ok(robotsContent?.toLowerCase().split(/\\s+/).includes('noindex'),
+  assert.ok(robotsContent?.toLowerCase().split(/\s+/).includes('noindex'),
     `Legacy route must be noindex: /${route}`);
   assert.ok(html.includes(target), `Legacy route does not include its new target: /${route}`);
   assert.doesNotMatch(html, /ページが見つかりません|Page Not Found|Page not found/u,
