@@ -1,0 +1,58 @@
+name: Build and verify website
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - Website/**
+      - .github/workflows/deploy.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - Website/**
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Website/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: Website
+
+      - name: Test Activity Log issue validator
+        run: npm test
+        working-directory: Website
+
+      - name: Build website
+        run: npm run build
+        working-directory: Website
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: atelier-yuu-website-build
+          path: Website/build
+          retention-days: 7
+
+

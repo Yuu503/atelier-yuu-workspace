@@ -1,0 +1,182 @@
+:root {
+  /* ブランドカラーと機能色は別の役割として管理する。 */
+  --site-brand-main: #88aa99;
+  --site-brand-secondary: #445555;
+  --site-white: #ffffff;
+  --site-black: #111111;
+
+  /* ライトテーマ */
+  --site-hero-surface: #f5f8f6;
+  --site-functional: #32634d;
+  --site-link: #32634d;
+  --site-link-hover: #244735;
+  --site-focus: #244735;
+  --site-card-surface: #ffffff;
+  --site-card-url-surface: #111111;
+  --site-card-url-text: #ffffff;
+  --site-card-hover: #f5f8f6;
+  --site-card-text: #111111;
+  --site-muted-text: #445555;
+  --site-card-border: #71877a;
+  --site-button-bg: #32634d;
+  --site-button-text: #ffffff;
+  --site-button-hover: #244735;
+  --site-button-border: #244735;
+
+  /* Infima / Docusaurus */
+  --ifm-font-family-base: 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif;
+  --ifm-font-size-base: 16px;
+  --ifm-line-height-base: 1.8;
+  --ifm-heading-font-weight: 700;
+  --ifm-color-primary: var(--site-functional);
+  --ifm-color-primary-dark: #244735;
+  --ifm-color-primary-darker: #203f30;
+  --ifm-color-primary-darkest: #193225;
+  --ifm-color-primary-light: #47745d;
+  --ifm-color-primary-lighter: #5e8a73;
+  --ifm-color-primary-lightest: #789f8b;
+  --ifm-link-color: var(--site-link);
+  --ifm-link-hover-color: var(--site-link-hover);
+  --ifm-link-decoration: none;
+  --ifm-link-hover-decoration: underline;
+  --ifm-background-color: var(--site-white);
+  --ifm-background-surface-color: #f5f8f6;
+  --ifm-font-color-base: var(--site-black);
+  --ifm-heading-color: var(--site-black);
+  --ifm-color-emphasis-100: #f5f8f6;
+  --ifm-color-emphasis-200: #e4ebe7;
+  --ifm-color-emphasis-300: #cbd8d0;
+  --ifm-color-emphasis-400: #afbeb5;
+  --ifm-color-emphasis-500: #84968b;
+  --ifm-color-emphasis-600: #64766b;
+  --ifm-color-emphasis-700: #445555;
+  --ifm-color-emphasis-800: #33483d;
+  --ifm-color-emphasis-900: #1d2c24;
+  --ifm-navbar-background-color: var(--site-white);
+  --ifm-footer-background-color: var(--site-brand-secondary);
+  --ifm-button-background-color: var(--site-button-bg);
+  --ifm-button-border-color: var(--site-button-bg);
+  --ifm-button-color: var(--site-button-text);
+  --ifm-global-radius: 0.5rem;
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgba(50, 99, 77, 0.12);
+}
+
+[data-theme='dark'] {
+  /* 暗色面では本文とブランドアクセントを明るくする。 */
+  --site-hero-surface: #1b2220;
+  --site-functional: #a8d3bb;
+  --site-link: #a8d3bb;
+  --site-link-hover: #c4e6d2;
+  --site-focus: #c8e2d3;
+  --site-card-surface: #1b2220;
+  --site-card-url-surface: #111111;
+  --site-card-url-text: #ffffff;
+  --site-card-hover: #242d29;
+  --site-card-text: #e8eeea;
+  --site-muted-text: #bdc9c1;
+  --site-card-border: #788b81;
+  --site-button-bg: #32634d;
+  --site-button-text: #ffffff;
+  --site-button-hover: #244735;
+  --site-button-border: #a8d3bb;
+
+  --ifm-color-primary: var(--site-link);
+  --ifm-color-primary-dark: #8fc1a5;
+  --ifm-color-primary-darker: #78b494;
+  --ifm-color-primary-darkest: #5b9b79;
+  --ifm-color-primary-light: #b9dfc9;
+  --ifm-color-primary-lighter: #cbe9d7;
+  --ifm-color-primary-lightest: #ddf1e5;
+  --ifm-link-color: var(--site-link);
+  --ifm-link-hover-color: var(--site-link-hover);
+  --ifm-background-color: var(--site-black);
+  --ifm-background-surface-color: #1b2220;
+  --ifm-font-color-base: #e8eeea;
+  --ifm-heading-color: var(--site-white);
+  --ifm-color-emphasis-100: #1b2220;
+  --ifm-color-emphasis-200: #29322e;
+  --ifm-color-emphasis-300: #3c4943;
+  --ifm-color-emphasis-400: #52635a;
+  --ifm-color-emphasis-500: #718278;
+  --ifm-color-emphasis-600: #9eada4;
+  --ifm-color-emphasis-700: #bdc9c1;
+  --ifm-color-emphasis-800: #d2dcd6;
+  --ifm-color-emphasis-900: #e8eeea;
+  --ifm-navbar-background-color: var(--site-black);
+  --ifm-footer-background-color: var(--site-brand-secondary);
+  --ifm-button-background-color: var(--site-button-bg);
+  --ifm-button-border-color: var(--site-button-border);
+  --ifm-button-color: var(--site-button-text);
+  --docusaurus-highlighted-code-line-bg: rgba(168, 211, 187, 0.16);
+}
+
+html { scroll-behavior: smooth; }
+.navbar__title { font-weight: 700; letter-spacing: 0.02em; }
+.footer { border-top: 1px solid rgba(255, 255, 255, 0.28); }
+
+/* 本文リンクは下線でも識別できるようにする。ナビゲーションやボタンは除く。 */
+.main-wrapper a:not(.button),
+.footer a:not(.button) { text-decoration: underline; }
+.main-wrapper a[class*='card'] { text-decoration: none; }
+.main-wrapper a:not(.button):hover,
+.footer a:not(.button):hover { text-decoration-thickness: 2px; }
+
+/* キーボード利用時に全テーマで明瞭なフォーカスを表示する。 */
+:focus-visible {
+  outline: 3px solid var(--site-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--ifm-background-color);
+}
+
+.button--primary:not(.button--outline) {
+  color: var(--site-button-text);
+  background-color: var(--site-button-bg);
+  border-color: var(--site-button-border);
+}
+
+.button--primary:not(.button--outline):hover {
+  color: var(--site-button-text);
+  background-color: var(--site-button-hover);
+  border-color: var(--site-button-border);
+}
+
+.button--outline {
+  color: var(--ifm-link-color);
+  background-color: transparent;
+  border-color: var(--ifm-link-color);
+}
+
+.button--outline:hover {
+  color: var(--site-button-text);
+  background-color: var(--site-button-bg);
+  border-color: var(--site-button-border);
+}
+
+.footer,
+.footer a,
+.footer a:hover,
+.footer .footer__title { color: var(--site-white); }
+
+.footer.footer--dark { background-color: var(--site-brand-secondary); }
+
+.footer a:focus-visible { outline-color: var(--site-white); }
+
+.activityLogMonth h2 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  font-size: 1.25rem;
+}
+
+.activityLogMonth h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.activityLogMonth h2 + ul { margin-bottom: 0; }
+
+
+

@@ -1,0 +1,63 @@
+name: Activity Log Task Automation
+
+on:
+  issues:
+    types: [opened, reopened, edited, labeled]
+  workflow_dispatch:
+    inputs:
+      issue-number:
+        description: Activity Log Issue number to process
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: activity-log-automation-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  process:
+    # Preserve the automation for a later, explicitly reviewed activation.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Create repository-scoped GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.TASK_AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.TASK_AUTOMATION_APP_PRIVATE_KEY }}
+          owner: Yuu503
+          repositories: atelier-yuu-workspace
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-actions: read
+
+      - name: Check out the trusted default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate, update, merge, publish, and record the result
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs['issue-number'] }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node Website/scripts/activity-log-task-automation.mjs
+        working-directory: Website
+
