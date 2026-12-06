@@ -8,7 +8,7 @@
 
 個人の実践方法の編集正本はAtelier Yuu Workspace `Docs/`、Website固有の自己紹介・公開説明・研究索引・Activity Log月次記録・法務・ブランド・サイト実装契約は `Website/` です。Websiteが公開することと、Gitに存在することは別々に判断します。
 
-Docusaurus 3.10.2 classic presetのdocs pluginを一つ維持し、`path: '..'` でWorkspace repository rootを基点にします。`Website/content/**/*.{md,mdx}` と選択したWorkspace Docsの2文書だけを明示allowlistで直接読み、slugと `Website/content/...` / `Docs/...` のsidebar IDで既存routeを維持します。Ateliersで初期root includeを検証した際、starter blog配下の別Markdown sourceとloaderの衝突があり、outside-root Docsを使ったcontent-root案では静的DocItem生成に失敗しました。そこで両Workspace共通のrepo root + 厳密なallowlist方式へ変更しています。関連する未対応loaderケースは[Docusaurus issue #11607](https://github.com/meta/docusaurus/issues/11607)に報告されています。
+Docusaurus 3.10.2 classic presetのWebsite content docs pluginを維持し、Workspace `Docs/` には `workspaceDocs` plugin instanceを追加します。双方の `routeBasePath` は既存の `docs` に揃え、選択Docsには既存URLを保持する `slug` を付けます。Website pluginは `path: 'content'` のみ、Workspace pluginは `path: '../Docs'` の下で2つの公開Docsだけを読み、MDX loaderのsource rootを分離します。単一pluginをrepo rootに置く案はAteliers `Website/src/pages/markdown-page.mdx` にloader overlapを起こし、content pluginにoutside-root Docsを加える案は静的DocItem生成に失敗しました。Docusaurus公式の[複数docs instance](https://docusaurus.io/docs/docs-multi-instance)を使い、既存routeを同じ `docs` routeBasePathのまま保つ設計に変更しています。
 
 | source path | 正本と責務 | 公開route |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Docusaurus 3.10.2 classic presetのdocs pluginを一つ維持し、`path: '..'` 
 
 Methodology・Activity Logページは読者向けの案内と公開記録の役割を保ち、Workspace Docsは方法の正本として直接リンクします。Activity Logの最新月探索はWebsite実行ディレクトリから `content/activity-log/` を読み続け、月次原本、Recent Activity、過去blog URL redirect、日付anchorを維持します。Issue Form・登録Procedure・Validator/HandlerはWebsite固有の実装契約としてWebsite側に保持します。
 
-Website contentにはRepository rootをdocs plugin pathにしても既存routeと文書IDを保てるslugを追加します。sidebarの文書IDは `Website/content/...` と `Docs/...` を区別します。共有Docsにはroute維持に必要なslugだけを付与します。`Website/AGENTS.md` から登録Procedureへの既存入口は変えません。
+Website contentには別Docs plugin instanceと同じrouteBasePathを使う場合も既存routeを保てるslugを追加します。WebsiteのsidebarsからはWorkspace Docsのrouteへリンクし、`workspaceDocs` sidebarではDocs root相対IDを使います。共有Docsにはroute維持に必要なslugだけを付与します。`Website/AGENTS.md` から登録Procedureへの既存入口は変えません。
 
 ## CI変更検出と実行条件
 
