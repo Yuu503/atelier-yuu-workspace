@@ -27,4 +27,3 @@
 ## 設定と公開状態
 
 GitHub App、Actions権限、Secret、Ruleset、Pages環境などの実装値は対象Repositoryの設定・規約で管理します。公開版や設定・活動状態を確認せずに推定しません。Website内の月次Markdownを公開コンテンツの正本として扱い、build、deploy、公開ページの反映はそれぞれ確認して報告します。
-
