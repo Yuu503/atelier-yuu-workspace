@@ -156,7 +156,7 @@ const config: Config = {
       {
         id: 'workspaceDocs',
         path: '../Docs',
-        routeBasePath: 'docs',
+        routeBasePath: '/',
         tagsBasePath: 'workspace-tags',
         include: [
           'workflows/personal-practice-and-research-publication.md',
