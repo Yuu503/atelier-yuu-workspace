@@ -12,12 +12,12 @@ const exists = async (file) => access(file).then(() => true, () => false);
 const publicRoutes = [
   'docs/overview/index.html', 'docs/site-guide/index.html', 'docs/about/index.html',
   'docs/brand-colors/index.html', 'docs/philosophy/index.html', 'docs/methodology/index.html',
-  'docs/methodology/practice-and-research/index.html',
+  'workspace-docs/methodology/practice-and-research/index.html',
   'docs/task-management/index.html', 'docs/methodology/case-studies/index.html',
   'docs/methodology/case-studies/activity-log-automation/index.html',
   'docs/methodology/case-studies/activity-log-automation-details/index.html', 'docs/research/index.html',
   'docs/task-management-validation/index.html', 'docs/environment/index.html',
-  'docs/activity-log/index.html', 'docs/activity-log/operations/index.html', 'docs/contact/index.html',
+  'docs/activity-log/index.html', 'workspace-docs/activity-log/operations/index.html', 'docs/contact/index.html',
   'docs/privacy-policy/index.html', 'docs/cookie-policy/index.html',
   'docs/terms-of-use/index.html', 'docs/copyright-license/index.html', 'docs/site-policy/index.html',
   'docs/website/index.html', 'docs/legal/index.html',
@@ -25,6 +25,49 @@ const publicRoutes = [
 
 for (const route of publicRoutes) {
   assert.equal(await exists(path.join(build, route)), true, `公開ページが生成されていません: ${route}`);
+}
+
+
+const workspaceRoutes = new Map([
+  ['workspace-docs/activity-log/operations', '公開Activity Log記録Manual'],
+  ['workspace-docs/methodology/practice-and-research', '個人実践・調査公開Workflow'],
+]);
+const legacyRouteTargets = new Map([
+  ['docs/activity-log/operations', '/workspace-docs/activity-log/operations/'],
+  ['docs/methodology/practice-and-research', '/workspace-docs/methodology/practice-and-research/'],
+]);
+
+for (const [route, expectedHeading] of workspaceRoutes) {
+  const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
+  assert.ok(html.includes(expectedHeading), `Workspace Docs route has unexpected SSR content: /${route}`);
+  assert.doesNotMatch(html, /ページが見つかりません|Page Not Found|Page not found/u,
+    `Workspace Docs route rendered a Docusaurus 404: /${route}`);
+}
+
+for (const [route, target] of legacyRouteTargets) {
+  const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
+  const canonicalTag = html.match(/<link\\b[^>]*>/gi)?.find((tag) => /\\brel=["']?canonical["']?/i.test(tag));
+  const canonicalHref = canonicalTag?.match(/\\bhref=["']?([^"'\\s>]+)["']?/i)?.[1];
+  const robotsTag = html.match(/<meta\\b[^>]*>/gi)?.find((tag) => /\\bname=["']?robots["']?/i.test(tag));
+  const robotsContent = robotsTag?.match(/\\bcontent=["']?([^"'\\s/>]+)["']?/i)?.[1];
+  assert.equal(canonicalHref, `https://atelier-yuu.dev${target}`, `Legacy route has an incorrect canonical URL: /${route}`);
+  assert.ok(robotsContent?.toLowerCase().split(/\\s+/).includes('noindex'),
+    `Legacy route must be noindex: /${route}`);
+  assert.ok(html.includes(target), `Legacy route does not include its new target: /${route}`);
+  assert.doesNotMatch(html, /ページが見つかりません|Page Not Found|Page not found/u,
+    `Legacy route rendered a Docusaurus 404: /${route}`);
+}
+
+const sitemap = await readFile(path.join(build, 'sitemap.xml'), 'utf8');
+const sitemapPaths = new Set(sitemap.split('<loc>').slice(1).map((entry) => {
+  const pathname = new URL(entry.split('</loc>')[0]).pathname;
+  return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+}));
+for (const route of workspaceRoutes.keys()) {
+  assert.equal(sitemapPaths.has(`/${route}`), true, `Canonical Workspace Docs route is missing from sitemap: /${route}`);
+}
+for (const route of legacyRouteTargets.keys()) {
+  assert.equal(sitemapPaths.has(`/${route}`), false, `Legacy redirect route must not be listed in sitemap: /${route}`);
 }
 
 const activityLog = await loadActivityLog();
