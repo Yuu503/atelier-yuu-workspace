@@ -122,6 +122,9 @@ const config: Config = {
         docs: {
           path: 'content',
           routeBasePath: 'docs',
+          include: [
+            '**/*.{md,mdx}',
+          ],
           sidebarPath: './sidebars.ts',
         },
         blog: false,
@@ -146,6 +149,21 @@ const config: Config = {
           {from: '/blog/tags/slack', to: '/docs/activity-log/2026/2026-11#2026-11-19'},
           ...legacyActivityRoutes,
         ],
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'workspaceDocs',
+        path: '../Docs',
+        routeBasePath: '/',
+        tagsBasePath: 'workspace-tags',
+        include: [
+          'workflows/personal-practice-and-research-publication.md',
+          'manuals/activity-log-operations.md',
+        ],
+        sidebarPath: './workspace-docs-sidebars.ts',
+        editUrl: 'https://github.com/Yuu503/atelier-yuu-workspace/edit/main/Docs/',
       },
     ],
   ],

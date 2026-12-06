@@ -1,7 +1,7 @@
 # リポジトリ共通ルール
 
 > 作成日: 2026-11-28
-> 更新日: 2026-11-30
+> 更新日: 2026-12-06
 > 作成者: Codex
 
 このファイルは、本リポジトリで作業する人間と AI エージェントに適用します。利用者の明示的な指示、[Atelier Yuu Workspaceの個人補足](../AGENTS.md)、[Ateliers Workspaceの共通開発規約](https://github.com/Ateliers-Dev/ateliers-workspace/blob/main/AGENTS.md)、公開範囲と秘密情報の取り扱いを守ってください。
@@ -11,7 +11,7 @@
 - 文書、Pull Request、コミットメッセージは、原則として日本語で記述します。コード識別子やAPI名は翻訳しません。
 - 一般のMarkdown文書は、H1の直後に作成日・更新日・作成者を引用行で記載します。日付はJSTの `YYYY-MM-DD` 形式です。
 - 既存文書を更新したときは更新日を更新し、作成者に `Codex` がない場合は末尾へ追加します。
-- Activity Logの月次Markdownには日別の活動データのみを記載し、この一般メタデータ規約は適用しません。記録方法は [Activity Log の記録・更新規約](docs/policies/activity-log-guidelines.md) に従います。
+- Activity Logの月次Markdownには日別の活動データのみを記載し、この一般メタデータ規約は適用しません。公開記録の方法論は [Workspace Activity Log記録Manual](../Docs/manuals/activity-log-operations.md)、Website固有の登録操作は `docs/procedures/activity-log-issue-registration.md` に従います。
 - 内容、経歴、活動、日付を推測で補わず、個人として公開できる情報だけを扱います。
 
 ## 文書と公開コンテンツの保存先
@@ -20,10 +20,11 @@
 
 | フォルダー | 用途 | Docusaurus |
 | --- | --- | --- |
-| `docs/` | 設計書、実装仕様、開発規約、運用手順書 | 生成対象外 |
-| `content/` | Webサイト掲載用のMarkdown/MDX | `routeBasePath: 'docs'` で公開 |
+| `docs/` | Website固有の実装契約・手順書 | 生成対象外 |
+| `content/` | Website固有の公開Markdown/MDX | `routeBasePath: 'docs'` で公開 |
+| `../Docs/` | 個人Workspaceの共有・実践方法の編集正本 | Docusaurus allowlistに選択された2文書を直接公開 |
 
-公開ページのURLは `content/` 内のファイル配置で管理し、公開URLは `/docs/...` を維持します。Activity Log の月次正本は `content/activity-log/YYYY/YYYY-MM.md`、運用文書は `docs/` に置きます。AI・人間向けActivity Log登録手順書の固定パスは `docs/procedures/activity-log-issue-registration.md` です。
+公開ページのURLは front matter の `slug` で維持し、公開URLは `/docs/...` のままです。Activity Log の月次正本は `content/activity-log/YYYY/YYYY-MM.md`、Websiteの登録・Validator・Handler契約は `docs/` に置きます。AI・人間向けActivity Log登録手順書の入口は引き続き `docs/procedures/activity-log-issue-registration.md` です。公開する個人実践WorkflowとActivity Log記録Manualは `../Docs/` の正本をDocusaurusから直接読み、Website内へコピーしません。allowlistとrouteは [公開・CI設計](../Docs/design/website-publication-and-ci-design.md)を参照してください。
 
 公開ページやActivity Logの文書を追加・移動・改名した場合は、配置だけでなく、Docusaurusのルート、サイドバー、編集リンク、ページ内リンク、Issue Form、Validator、Handler、自動化Actions、生成スクリプト、テスト、公開確認URLを確認します。物理パス `content/...` と公開URL `/docs/...` を区別し、移動後に `npm test` と `npm run build` を実行して生成ルートと旧URLリダイレクトを確認します。運用文書は生成対象へ追加しません。
 
@@ -37,8 +38,9 @@
 | Activity Logの説明と月別正本 | `content/activity-log/index.md`、`content/activity-log/YYYY/YYYY-MM.md` |
 | サイト案内・運営・ブランドデザイン | `content/website/index.md`、`content/website/site-guide.md`、`content/website/site-policy.md`、`content/website/brand-colors.md` |
 | 法的情報・利用条件 | `content/legal/index.md`、`content/legal/privacy-policy.md`、`content/legal/cookie-policy.md`、`content/legal/terms-of-use.md`、`content/legal/copyright-license.md` |
-| Activity Logの記録規約 | `docs/policies/activity-log-guidelines.md` |
-| Activity LogのIssue登録手順 | `docs/procedures/activity-log-issue-registration.md` |
+| Activity Logの公開記録Manual | `../Docs/manuals/activity-log-operations.md` |
+| 個人実践・調査公開Workflow | `../Docs/workflows/personal-practice-and-research-publication.md` |
+| Activity LogのWebsite登録手順 | `docs/procedures/activity-log-issue-registration.md` |
 | Activity LogのValidator・Handler仕様 | `docs/design/activity-log-issue-validator.md`、`docs/design/activity-log-task-handler.md` |
 | 連絡先 | `content/contact.md` |
 | Activity Log更新依頼のIssue Form | `.github/ISSUE_TEMPLATE/activity-log.yml` |
@@ -75,7 +77,7 @@
 
 ## 変更と確認
 
-- Docusaurusのページ構成は `docusaurus.config.ts` と `sidebars.ts` を確認して変更します。DocusaurusのDocs pluginは `content/` のみを `docs` ルートへ生成し、`docs/` の運用文書を取り込みません。
+- Docusaurusのページ構成は `docusaurus.config.ts` と `sidebars.ts` を確認して変更します。Docs pluginは `content/` と `../Docs/` の選択済みファイルだけを `docs` routeへ生成し、`Website/docs/`の登録手順やValidator/Handler設計は取り込みません。
 - Activity Logを変更する際は専用規約の検証手順に従います。既存活動を無断で書き換えたり、依頼対象期間外の活動を追加したりしません。
 - Activity Log の自動実行を変更する際は、Validator・Task Handler・Issue登録仕様との整合、最小権限、App tokenによるイベント連鎖、PR差分許可リスト、Pages公開確認を検証します。Issue本文をshellへ展開せず、失敗時にIssueをcloseしません。
 - 依存関係を更新する前に、`package.json` の `overrides` が依存グラフや脆弱性修正に与える影響を再評価します。必要な場合はロックファイルも更新し、ビルドと型チェックを確認します。

@@ -1,7 +1,7 @@
 # AI向けコンテンツ索引
 
 > 作成日: 2026-11-29
-> 更新日: 2026-11-30
+> 更新日: 2026-12-06
 > 作成者: Codex
 
 この索引は、サイト文書の配置と役割を把握するための入口です。個別ページの内容・事実・公開範囲は各正本を確認してください。
@@ -16,7 +16,7 @@
 | 調査・技術検証 | `content/research/index.md`, `content/research/task-management-validation.md` | 結果、報告、未検証の条件を区別 |
 | サイト案内・運営・ブランド | `content/website/index.md`, `content/website/site-guide.md`, `content/website/site-policy.md`, `content/website/brand-colors.md` | 公開設定と承認済み方針に基づいて更新 |
 | 法的情報・利用条件 | `content/legal/index.md`, `content/legal/privacy-policy.md`, `content/legal/cookie-policy.md`, `content/legal/terms-of-use.md`, `content/legal/copyright-license.md` | 実際の設定に基づき、未承認の連絡先や利用許諾を作らない |
-| 個人の技術的な活動記録 | `content/activity-log/index.md`, `content/activity-log/YYYY/YYYY-MM.md` | カテゴリ入口と月次正本。月次Markdownが記録の唯一の正本。記録対象・文章品質・選別と集約の正本は `docs/policies/activity-log-guidelines.md`。AIの調査・選別・生成・公開前自己確認・登録手順は `docs/procedures/activity-log-issue-registration.md`、Issue Formと入力契約の正本は `.github/ISSUE_TEMPLATE/activity-log.yml`。フォームの既定 Type `Operation` はAPI/CLIでの必須条件ではなく、指定不能なら省略して登録します。Validatorの入出力と境界は `docs/design/activity-log-issue-validator.md`、検証済みタスクを月次Markdownへ反映する契約は `docs/design/activity-log-task-handler.md` を参照 |
+| 個人の技術的な活動記録 | `content/activity-log/index.md`, `content/activity-log/YYYY/YYYY-MM.md` | カテゴリ入口と月次正本。月次Markdownが記録の唯一の正本。記録対象・文章品質・選別と集約の正本は `../Docs/manuals/activity-log-operations.md`。Website固有のAI調査・選別・登録手順は `docs/procedures/activity-log-issue-registration.md`、Issue Formと入力契約の正本は `.github/ISSUE_TEMPLATE/activity-log.yml`。フォームの既定 Type `Operation` はAPI/CLIでの必須条件ではなく、指定不能なら省略して登録します。Validatorの入出力と境界は `docs/design/activity-log-issue-validator.md`、検証済みタスクを月次Markdownへ反映する契約は `docs/design/activity-log-task-handler.md` を参照 |
 | Activity Log 自動処理 | `.github/workflows/activity-log-automation.yml`, `scripts/activity-log-task-automation.mjs` | 信頼済み main から Issue を再取得し、Validator・Handler・App認証・PR・必須CI・Pages公開確認を行う。失敗時はIssueをcloseしない |
 | 問い合わせ | `content/contact.md` | 独立したページ。公開Issueへ非公開情報を投稿しない |
 

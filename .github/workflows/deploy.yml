@@ -19,26 +19,52 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      website: ${{ steps.changes.outputs.website }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Website changes
+        id: changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          base: ${{ github.event_name == 'push' && github.event.before || 'main' }}
+          predicate-quantifier: some-with-excludes
+          filters: |
+            website:
+              - 'Website/**'
+              - '!Website/AGENTS.md'
+              - '!Website/README.md'
+              - 'Docs/**'
+              - '.github/workflows/deploy.yml'
+              - '.github/workflows/activity-log-automation.yml'
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        if: steps.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: Website/package-lock.json
 
       - name: Install dependencies
+        if: steps.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch'
         run: npm ci
         working-directory: Website
 
       - name: Test Activity Log issue validator
+        if: steps.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch'
         run: npm test
         working-directory: Website
 
       - name: Smoke-test the development server
+        if: steps.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           npm run prestart
@@ -60,11 +86,13 @@ jobs:
         working-directory: Website
 
       - name: Build website
+        if: steps.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch'
         run: npm run build
         working-directory: Website
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        if: steps.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: atelier-yuu-website-build
           path: Website/build
@@ -72,13 +100,13 @@ jobs:
 
 
       - name: Upload GitHub Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_DEPLOY_ENABLED == 'true'
-        uses: actions/upload-pages-artifact@v4
+        if: (steps.changes.outputs.website == 'true' || github.event_name == 'workflow_dispatch') && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_DEPLOY_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: Website/build
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_DEPLOY_ENABLED == 'true'
+    if: needs.build.outputs.website == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_DEPLOY_ENABLED == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -89,10 +117,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
 

@@ -1,7 +1,7 @@
 # 開発・運用文書索引
 
 > 作成日: 2026-11-30
-> 更新日: 2026-11-30
+> 更新日: 2026-12-06
 > 作成者: Codex
 
 この索引は、`docs/` にある開発・運用文書を分類別に探すための一覧です。配置基準と利用方法は [`README.md`](README.md) を参照してください。
@@ -9,7 +9,7 @@
 ## Policies（方針・規約）
 
 - [policies/README.md](policies/README.md): 方針・規約・判断基準の保存先。
-- [Activity Log の記録・更新規約](policies/activity-log-guidelines.md): 所属・リポジトリ公開範囲に応じた記録可否、除外条件、文章品質、データ形式と更新ルール。
+- [Activity Log 公開記録Manual](../../Docs/manuals/activity-log-operations.md): 記録対象、公開判断、文章品質と月次Markdownの扱いに関するWorkspace正本。Websiteでは `/docs/activity-log/operations` で直接表示。
 
 ## Design（設計・実装仕様）
 

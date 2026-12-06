@@ -27,6 +27,8 @@ slug: /methodology
 
 個人の実践・検証・改善には `yuu-hub` を使い、そこで得た知見のうち公開できるものを Atelier Yuu に反映します。
 
+調査から公開可能な知見を選ぶ方法は、個人Workspaceの[実践・調査公開Workflow](/docs/methodology/practice-and-research)を参照してください。このページは読者向けの概要を保ち、Workflowの編集正本を複製しません。
+
 タスク管理の方法や記録の分け方は[タスク管理の方法](./task-management)にまとめています。実際の技術検証とその限界は[定期実行と活動記録の技術検証](/docs/task-management-validation)を参照してください。
 
 方法を実際の仕組みに適用した事例は[実践事例](/docs/methodology/case-studies)にまとめています。
