@@ -8,6 +8,8 @@
 
 個人Websiteで公開するActivity Logの追加・訂正を、安全な手順で扱うための方法です。Websiteソース、Issue Form、GitHub Actions、認証・権限・Pages設定はこの文書の編集対象ではありません。実際の公開版、Repositoryの状態、Automation稼働は対象の現行情報から確認します。
 
+このWorkspaceでの登録条件は、[公開記録Manual](../manuals/activity-log-operations.md)、[Website固有の規約](../../Website/AGENTS.md)、[Website固有の登録Procedure](../../Website/docs/procedures/activity-log-issue-registration.md)、[Activity Log Issue Form](../../.github/ISSUE_TEMPLATE/activity-log.yml)から確認します。フォームやWorkflowに関する説明は、実際の登録許可やAutomation稼働を意味しません。
+
 ## 処理手順
 
 1. **活動と情報源を確認する。** 対象日、活動が実際にあったこと、情報源、公開可能性を確認します。情報源取得不能を活動なしと扱わず、情報が不足する場合は依頼を保留して報告します。
@@ -25,3 +27,4 @@
 ## 設定と公開状態
 
 GitHub App、Actions権限、Secret、Ruleset、Pages環境などの実装値は対象Repositoryの設定・規約で管理します。公開版や設定・活動状態を確認せずに推定しません。Website内の月次Markdownを公開コンテンツの正本として扱い、build、deploy、公開ページの反映はそれぞれ確認して報告します。
+
