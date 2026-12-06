@@ -1,3 +1,7 @@
+---
+slug: /methodology/practice-and-research
+---
+
 # 個人実践・調査公開Workflow
 
 > 作成日: 2026-12-06 JST  

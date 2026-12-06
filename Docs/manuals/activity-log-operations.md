@@ -1,3 +1,7 @@
+---
+slug: /activity-log/operations
+---
+
 # 公開Activity Log記録Manual
 
 > 作成日: 2026-12-06 JST  
