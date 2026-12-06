@@ -81,25 +81,31 @@ function monthPath(date) {
   return `content/activity-log/${year}/${year}-${month}.md`;
 }
 
+function repositoryPath(filePath) {
+  return `Website/${filePath}`;
+}
+
 async function getMonthRecord(date, revision) {
   const apiHeaders = {Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28'};
   const readFile = async (filePath) => {
-    const response = await fetch(`${apiRoot}/repos/${repo}/contents/${filePath}?ref=${revision}`, {headers: apiHeaders});
+    const repositoryFilePath = repositoryPath(filePath);
+    const response = await fetch(`${apiRoot}/repos/${repo}/contents/${repositoryFilePath}?ref=${revision}`, {headers: apiHeaders});
     if (response.status === 404) return {status: 'not_found'};
     if (!response.ok) return {status: 'unavailable'};
     const file = await response.json();
-    if (file.type !== 'file' || file.path !== filePath || file.encoding !== 'base64' || typeof file.content !== 'string') return {status: 'unavailable'};
+    if (file.type !== 'file' || file.path !== repositoryFilePath || file.encoding !== 'base64' || typeof file.content !== 'string') return {status: 'unavailable'};
     return {status: 'present', content: Buffer.from(file.content, 'base64').toString('utf8')};
   };
   const listDirectory = async (directoryPath) => {
-    const response = await fetch(`${apiRoot}/repos/${repo}/contents/${directoryPath}?ref=${revision}`, {headers: apiHeaders});
+    const repositoryDirectoryPath = repositoryPath(directoryPath);
+    const response = await fetch(`${apiRoot}/repos/${repo}/contents/${repositoryDirectoryPath}?ref=${revision}`, {headers: apiHeaders});
     if (response.status === 404) return {status: 'not_found'};
     if (!response.ok) return {status: 'unavailable'};
     const entries = await response.json();
     const hasNextPage = (response.headers.get('link') ?? '').split(',').some((part) => part.includes('rel="next"'));
     if (!Array.isArray(entries) || hasNextPage || entries.length >= 1000
       || entries.some((entry) => typeof entry?.name !== 'string' || typeof entry?.type !== 'string'
-        || typeof entry?.path !== 'string' || entry.path !== `${directoryPath}/${entry.name}`)) {
+        || typeof entry?.path !== 'string' || entry.path !== `${repositoryDirectoryPath}/${entry.name}`)) {
       return {status: 'incomplete'};
     }
     return {status: 'complete', entries};
@@ -216,20 +222,21 @@ export function isExpectedYearCategory(content, year) {
 async function assertPullRequestMatchesTask(pull, task, expectedFiles) {
   const {data: files, headers} = await request(`/repos/${repo}/pulls/${pull.number}/files?per_page=100`);
   const actualFiles = Array.isArray(files) ? files.map(({filename}) => filename).sort() : [];
-  const expected = [...expectedFiles].sort();
+  const expected = expectedFiles.map(repositoryPath).sort();
   if ((headers.get('link') ?? '').includes('rel="next"')
     || actualFiles.length !== expected.length
     || actualFiles.some((file, index) => file !== expected[index])) {
     stop('unavailable', 'EXISTING_PR_DIFF_UNEXPECTED', '既存 PR の差分が対象月ファイルと必要な年カテゴリ設定だけではありません');
   }
   const filePath = monthPath(task.targetDate);
-  const {data: file} = await request(`/repos/${repo}/contents/${filePath}?ref=${pull.head.sha}`);
+  const {data: file} = await request(`/repos/${repo}/contents/${repositoryPath(filePath)}?ref=${pull.head.sha}`);
   if (file.encoding !== 'base64' || typeof file.content !== 'string') stop('unavailable', 'EXISTING_PR_CONTENT_UNAVAILABLE', '既存 PR の対象月ファイルを取得できません');
   assertMonthContentMatchesTask(Buffer.from(file.content, 'base64').toString('utf8'), task);
   const categoryPath = expectedFiles.find((expectedPath) => expectedPath.endsWith('/_category_.json'));
   if (categoryPath) {
-    const {data: categoryFile} = await request(`/repos/${repo}/contents/${categoryPath}?ref=${pull.head.sha}`);
-    if (categoryFile.type !== 'file' || categoryFile.path !== categoryPath
+    const repositoryCategoryPath = repositoryPath(categoryPath);
+    const {data: categoryFile} = await request(`/repos/${repo}/contents/${repositoryCategoryPath}?ref=${pull.head.sha}`);
+    if (categoryFile.type !== 'file' || categoryFile.path !== repositoryCategoryPath
       || categoryFile.encoding !== 'base64' || typeof categoryFile.content !== 'string') {
       stop('unavailable', 'NEW_YEAR_CATEGORY_UNAVAILABLE', '新しい年のカテゴリ設定を取得できません');
     }
@@ -258,7 +265,7 @@ async function createOrReusePullRequest(task, filePath, expectedFiles, baseHead,
       title: `Activity Log ${task.targetDate} を更新`,
       head: branch,
       base: 'main',
-      body: `Issue #${number} の認可・入力・最新状態を検証し、Handler が対象月ファイル${expectedFiles.length > 1 ? 'と新しい年カテゴリ設定' : ''}を更新しました。\n\n- 対象日: ${task.targetDate}\n- 更新ファイル: ${expectedFiles.map((file) => `\`${file}\``).join(', ')}\n- Issue: https://github.com/${repo}/issues/${number}\n- 実行: ${runUrl}`,
+      body: `Issue #${number} の認可・入力・最新状態を検証し、Handler が対象月ファイル${expectedFiles.length > 1 ? 'と新しい年カテゴリ設定' : ''}を更新しました。\n\n- 対象日: ${task.targetDate}\n- 更新ファイル: ${expectedFiles.map((file) => `\`${repositoryPath(file)}\``).join(', ')}\n- Issue: https://github.com/${repo}/issues/${number}\n- 実行: ${runUrl}`,
     }});
     pull = created.data;
   }
