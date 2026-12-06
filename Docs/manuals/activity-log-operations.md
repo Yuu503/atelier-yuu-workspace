@@ -1,5 +1,5 @@
 ---
-slug: /activity-log/operations
+slug: /docs/activity-log/operations
 ---
 
 # 公開Activity Log記録Manual
