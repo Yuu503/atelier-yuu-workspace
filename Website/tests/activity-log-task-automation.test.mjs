@@ -69,10 +69,12 @@ test('新規年のカテゴリ設定は既存形式と完全一致する場合�
 test('月次状態取得は同じ固定 revision を使い、親一覧の不完全・切り詰めを不存在としない', async () => {
   const source = await readFile(new URL('../scripts/activity-log-task-automation.mjs', import.meta.url), 'utf8');
   assert.match(source, /getMonthRecord\(date, revision\)/u);
-  assert.match(source, /contents\/\$\{filePath\}\?ref=\$\{revision\}/u);
-  assert.match(source, /contents\/\$\{directoryPath\}\?ref=\$\{revision\}/u);
+  assert.match(source, /const repositoryFilePath = repositoryPath\(filePath\)/u);
+  assert.match(source, /contents\/\$\{repositoryFilePath\}\?ref=\$\{revision\}/u);
+  assert.match(source, /const repositoryDirectoryPath = repositoryPath\(directoryPath\)/u);
+  assert.match(source, /contents\/\$\{repositoryDirectoryPath\}\?ref=\$\{revision\}/u);
   assert.match(source, /hasNextPage \|\| entries\.length >= 1000/u);
-  assert.match(source, /entry\.path !== `\$\{directoryPath\}\/\$\{entry\.name\}`/u);
+  assert.match(source, /entry\.path !== `\$\{repositoryDirectoryPath\}\/\$\{entry\.name\}`/u);
   assert.match(source, /resolveActivityLogMonth\(date, \{readFile, listDirectory\}\)/u);
 });
 
