@@ -19,7 +19,7 @@ import ActivityLogMonths from '@site/src/components/ActivityLogMonths';
 
 個人として公開できる活動を確認したうえで、記録を掲載しています。
 
-公開記録の選別・月次原本・Hub記録との境界は、Workspace Docsの[公開Activity Log記録Manual](/docs/activity-log/operations)を参照してください。このページは月次記録の案内と一覧を担います。
+公開記録の選別・月次原本・Hub記録との境界は、Workspace Docsの[公開Activity Log記録Manual](/workspace-docs/activity-log/operations)を参照してください。このページは月次記録の案内と一覧を担います。
 
 ## 月ごとの活動記録
 
