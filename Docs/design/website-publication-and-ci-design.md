@@ -8,7 +8,7 @@
 
 個人の実践方法の編集正本はAtelier Yuu Workspace `Docs/`、Website固有の自己紹介・公開説明・研究索引・Activity Log月次記録・法務・ブランド・サイト実装契約は `Website/` です。Websiteが公開することと、Gitに存在することは別々に判断します。
 
-Docusaurus 3.10.2 classic presetのWebsite content docs pluginを維持し、Workspace `Docs/` には `workspaceDocs` plugin instanceを追加します。双方の `routeBasePath` は既存の `docs` に揃え、選択Docsには既存URLを保持する `slug` を付けます。Website pluginは `path: 'content'` のみ、Workspace pluginは `path: '../Docs'` の下で2つの公開Docsだけを読み、MDX loaderのsource rootを分離します。単一pluginをrepo rootに置く案はAteliers `Website/src/pages/markdown-page.mdx` にloader overlapを起こし、content pluginにoutside-root Docsを加える案は静的DocItem生成に失敗しました。Docusaurus公式の[複数docs instance](https://docusaurus.io/docs/docs-multi-instance)を使い、既存routeを同じ `docs` routeBasePathのまま保つ設計に変更しています。
+Docusaurus 3.10.2 classic presetのWebsite content docs pluginを維持し、Workspace `Docs/` には `workspaceDocs` plugin instanceを追加します。Website pluginは `path: 'content'` / `routeBasePath: 'docs'` を維持します。Workspace pluginは `path: '../Docs'`、`routeBasePath: '/'` とし、2つの公開Docsに `/docs/...` のslugを付けて既存URLを保ちます。各pluginのsource rootを分離します。単一pluginをrepo rootに置く案はAteliers `Website/src/pages/markdown-page.mdx` にloader overlapを起こし、content pluginにoutside-root Docsを加える案は静的DocItem生成に失敗しました。Docusaurus公式の[複数docs instance](https://docusaurus.io/docs/docs-multi-instance)を使い、従来の `/docs/...` URLを維持しています。
 
 | source path | 正本と責務 | 公開route |
 | --- | --- | --- |
