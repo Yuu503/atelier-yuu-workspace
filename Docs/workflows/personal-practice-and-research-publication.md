@@ -1,5 +1,5 @@
 ---
-slug: /docs/methodology/practice-and-research
+slug: /methodology/practice-and-research
 ---
 
 # 個人実践・調査公開Workflow
