@@ -8,7 +8,7 @@
 
 個人の実践方法の編集正本はAtelier Yuu Workspace `Docs/`、Website固有の自己紹介・公開説明・研究索引・Activity Log月次記録・法務・ブランド・サイト実装契約は `Website/` です。Websiteが公開することと、Gitに存在することは別々に判断します。
 
-Docusaurus 3.10.2 classic presetのdocs pluginを一つ維持し、Website作業ディレクトリから `path: '..'` でWorkspace rootを読みます。`include` は `Website/content/**/*.{md,mdx}` と選択した2つの共有Docsファイルに限り、`Website/docs/` や他のWorkspace Docsは含めません。
+Docusaurus 3.10.2 classic presetのdocs pluginを一つ維持し、`path: 'content'` でWebsite公開contentをplugin rootにします。選択したWorkspace Docsは `../../Docs/...` の明示allowlistから直接読み、slugとsidebar IDで既存routeを維持します。repo rootをdocs pathにする案はAteliersのbuildでMDX loader errorを起こし、同種の未対応ケースが[Docusaurus issue #11607](https://github.com/meta/docusaurus/issues/11607)に報告されているため採用しません。
 
 | source path | 正本と責務 | 公開route |
 | --- | --- | --- |

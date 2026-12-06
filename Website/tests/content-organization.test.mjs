@@ -10,9 +10,9 @@ const read = async (path) => (await readFile(new URL(path, root), 'utf8')).repla
 
 test('Docusaurus publishes content/ under the existing /docs route', async () => {
   const config = await read('docusaurus.config.ts');
-  assert.match(config, /docs:\s*\{\s*path:\s*['"]\.\.['"]\s*,\s*routeBasePath:\s*['"]docs['"]/);
-  assert.match(config, /'Website\/content\/\*\*\/\*\.\{md,mdx\}'/);
-  assert.match(config, /'Docs\/manuals\/activity-log-operations\.md'/);
+  assert.match(config, /docs:\s*\{\s*path:\s*['"]content['"]\s*,\s*routeBasePath:\s*['"]docs['"]/);
+  assert.match(config, /'\*\*\/\*\.\{md,mdx\}'/);
+  assert.match(config, /'\.\.\/\.\.\/Docs\/manuals\/activity-log-operations\.md'/);
 });
 
 test('public pages follow the approved category structure and contact remains independent', async () => {

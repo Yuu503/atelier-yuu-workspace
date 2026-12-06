@@ -1,5 +1,6 @@
 ---
 slug: /methodology/practice-and-research
+id: personal-practice-and-research-publication
 ---
 
 # 個人実践・調査公開Workflow

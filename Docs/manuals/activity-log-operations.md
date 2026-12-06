@@ -1,5 +1,6 @@
 ---
 slug: /activity-log/operations
+id: activity-log-operations
 ---
 
 # 公開Activity Log記録Manual
