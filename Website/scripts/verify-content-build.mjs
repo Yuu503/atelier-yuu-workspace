@@ -81,7 +81,7 @@ for (const file of activityLog.monthFiles) {
 }
 
 const categoryPages = [
-  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/docs/methodology/practice-and-research', '/docs/methodology/case-studies']],
+  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/workspace-docs/methodology/practice-and-research', '/docs/methodology/case-studies']],
   ['docs/methodology/case-studies/index.html', '/docs/methodology/case-studies', ['/docs/methodology/case-studies/activity-log-automation']],
   ['docs/research/index.html', '/docs/research', ['/docs/task-management-validation']],
   ['docs/website/index.html', '/docs/website', ['/docs/site-guide', '/docs/site-policy', '/docs/brand-colors']],
@@ -157,7 +157,7 @@ const november = await readFile(path.join(build, 'docs/activity-log/2026/2026-11
 assert.ok(november.includes('id=2026-11-29') || november.includes('id="2026-11-29"'), '代表日付アンカーが維持されていません');
 
 const activityIndex = await readFile(path.join(build, 'docs/activity-log/index.html'), 'utf8');
-assert.ok(activityIndex.includes('/docs/activity-log/operations'), 'Activity Log page does not expose the Workspace Manual');
+assert.ok(activityIndex.includes('/workspace-docs/activity-log/operations'), 'Activity Log page does not expose the Workspace Manual');
 const activityMonths = activityLog.monthFiles.map((file) => {
   const relative = path.relative(path.join(root, 'content', 'activity-log'), file).replaceAll(path.sep, '/');
   const [, year, month] = relative.match(/^(\d{4})\/\d{4}-(\d{2})\.md$/u) ?? [];
