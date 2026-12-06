@@ -1,10 +1,11 @@
 ---
-slug: /docs/activity-log/operations
+slug: /activity-log/operations
 ---
 
 # 公開Activity Log記録Manual
 
 > 作成日: 2026-12-06 JST  
+> 更新日: 2026-12-06 JST  
 > 作成者: Codex
 
 ## 目的と正本

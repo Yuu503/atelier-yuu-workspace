@@ -24,7 +24,7 @@
 | `content/` | Website固有の公開Markdown/MDX | `routeBasePath: 'docs'` で公開 |
 | `../Docs/` | 個人Workspaceの共有・実践方法の編集正本 | Docusaurus allowlistに選択された2文書を直接公開 |
 
-公開ページのURLは front matter の `slug` で維持し、公開URLは `/docs/...` のままです。Activity Log の月次正本は `content/activity-log/YYYY/YYYY-MM.md`、Websiteの登録・Validator・Handler契約は `docs/` に置きます。AI・人間向けActivity Log登録手順書の入口は引き続き `docs/procedures/activity-log-issue-registration.md` です。公開する個人実践WorkflowとActivity Log記録Manualは `../Docs/` の正本をDocusaurusから直接読み、Website内へコピーしません。allowlistとrouteは [公開・CI設計](../Docs/design/website-publication-and-ci-design.md)を参照してください。
+Website contentの公開URLは front matter の `slug` で維持し、`/docs/...` で公開します。Workspace Docsの2文書は `/workspace-docs/...` をcanonical routeとし、従来の `/docs/activity-log/operations` と `/docs/methodology/practice-and-research` は転送ページで維持します。Activity Log の月次正本は `content/activity-log/YYYY/YYYY-MM.md`、Websiteの登録・Validator・Handler契約は `docs/` に置きます。AI・人間向けActivity Log登録手順書の入口は引き続き `docs/procedures/activity-log-issue-registration.md` です。公開する個人実践WorkflowとActivity Log記録Manualは `../Docs/` の正本をDocusaurusから直接読み、Website内へコピーしません。allowlistとrouteは [公開・CI設計](../Docs/design/website-publication-and-ci-design.md)を参照してください。
 
 公開ページやActivity Logの文書を追加・移動・改名した場合は、配置だけでなく、Docusaurusのルート、サイドバー、編集リンク、ページ内リンク、Issue Form、Validator、Handler、自動化Actions、生成スクリプト、テスト、公開確認URLを確認します。物理パス `content/...` と公開URL `/docs/...` を区別し、移動後に `npm test` と `npm run build` を実行して生成ルートと旧URLリダイレクトを確認します。運用文書は生成対象へ追加しません。
 
@@ -77,7 +77,7 @@
 
 ## 変更と確認
 
-- Docusaurusのページ構成は `docusaurus.config.ts` と `sidebars.ts` を確認して変更します。Docs pluginは `content/` と `../Docs/` の選択済みファイルだけを `docs` routeへ生成し、`Website/docs/`の登録手順やValidator/Handler設計は取り込みません。
+- Docusaurusのページ構成は `docusaurus.config.ts` と `sidebars.ts` を確認して変更します。Docs pluginは `content/` と `../Docs/` の選択済みファイルだけを生成し、Workspace Docsは専用 `workspace-docs` routeへ公開し、`Website/docs/`の登録手順やValidator/Handler設計は取り込みません。
 - Activity Logを変更する際は専用規約の検証手順に従います。既存活動を無断で書き換えたり、依頼対象期間外の活動を追加したりしません。
 - Activity Log の自動実行を変更する際は、Validator・Task Handler・Issue登録仕様との整合、最小権限、App tokenによるイベント連鎖、PR差分許可リスト、Pages公開確認を検証します。Issue本文をshellへ展開せず、失敗時にIssueをcloseしません。
 - 依存関係を更新する前に、`package.json` の `overrides` が依存グラフや脆弱性修正に与える影響を再評価します。必要な場合はロックファイルも更新し、ビルドと型チェックを確認します。

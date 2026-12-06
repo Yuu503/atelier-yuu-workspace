@@ -127,6 +127,12 @@ const config: Config = {
           ],
           sidebarPath: './sidebars.ts',
         },
+        sitemap: {
+          ignorePatterns: [
+            'https://atelier-yuu.dev/docs/activity-log/operations',
+            'https://atelier-yuu.dev/docs/methodology/practice-and-research',
+          ],
+        },
         blog: false,
         theme: {
           customCss: './src/css/custom.css',
@@ -156,7 +162,7 @@ const config: Config = {
       {
         id: 'workspaceDocs',
         path: '../Docs',
-        routeBasePath: '/',
+        routeBasePath: 'workspace-docs',
         tagsBasePath: 'workspace-tags',
         include: [
           'workflows/personal-practice-and-research-publication.md',

@@ -1,10 +1,11 @@
 ---
-slug: /docs/methodology/practice-and-research
+slug: /methodology/practice-and-research
 ---
 
 # 個人実践・調査公開Workflow
 
 > 作成日: 2026-12-06 JST  
+> 更新日: 2026-12-06 JST  
 > 作成者: Codex
 
 ## 目的
