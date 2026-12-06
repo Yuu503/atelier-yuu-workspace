@@ -1,0 +1,15 @@
+# Atelier Yuu 個人Docs
+
+> 作成日: 2026-12-06 JST  
+> 更新日: 2026-12-06 JST  
+> 作成者: Codex
+
+Atelier Yuu個人の実践方法、契約依存の運用、調査知見を管理します。Websiteは公開・紹介層、個人Workspace Docsは再利用する実践方法の編集正本です。共有原則はAteliers Workspace、Hub自体の構成・実装・運用契約はHubのroot Docs、活動値・接続・絶対path・稼働状態・スケジュール値はLocalに置きます。
+
+- [Slack通知Manual](manuals/slack-notification-operations.md): Slackを使う通知の判断、送信、失敗時の扱い
+- [自律活動・振り返り分析Workflow](workflows/autonomous-activity-and-review-analysis.md): dot（サジタリウス）の既知の実践を一般化した活動方法。現在の稼働を示すものではありません。
+- [個人実践・調査公開Workflow](workflows/personal-practice-and-research-publication.md): 個人環境の調査・活動から公開可能な知見を選び、根拠と限界を保って共有する方法
+- [公開Activity Log記録Manual](manuals/activity-log-operations.md): 月次Markdownを正本とする個人Websiteの公開記録
+- [Activity Log更新Procedure](procedures/website-activity-log-update-procedure.md): 依頼の検証、月次正本の更新、公開確認の安全な流れ
+
+実際のchannel ID、接続値、活動の現在状態、Scheduler値、実行pathはLocalの該当記録に限ります。ここにある方法論の文書化は、サービス接続の確認や活動の再開許可を意味しません。

@@ -1,0 +1,68 @@
+name: Activity Log 更新依頼
+description: 公開可能な個人活動を Activity Log に追加・訂正します。
+title: "Activity Log 更新依頼 - "
+type: Operation
+labels:
+  - activity-log
+  - automated
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        個人として公開できる活動だけを記入してください。業務・顧客・機密情報、内部パス、認証情報、守秘義務の対象、許可されていない第三者情報は記入しないでください。
+        活動がなかった場合や情報を取得できなかった場合は、このフォームを送信せず、活動なしと取得失敗を区別して依頼元へ報告してください。
+  - type: input
+    id: target_date
+    attributes:
+      label: 対象日（JST）
+      description: YYYY-MM-DD 形式で入力してください。
+      placeholder: "2026-11-29"
+    validations:
+      required: true
+  - type: dropdown
+    id: task_kind
+    attributes:
+      label: 依頼種別
+      description: 対象日の記録に行う操作を選択してください。
+      options:
+        - 新規追加
+        - 既存日の訂正
+    validations:
+      required: true
+  - type: dropdown
+    id: collection_result
+    attributes:
+      label: 情報収集結果
+      description: 活動を確認できた場合のみ送信してください。「活動なし」「取得失敗」は送信せず、依頼元へ報告します。
+      options:
+        - 活動あり
+    validations:
+      required: true
+  - type: textarea
+    id: public_activity
+    attributes:
+      label: 公開用活動記録
+      description: 事実を3行程度の箇条書きにし、実施・確認・検討を区別してください。
+      placeholder: |
+        - 公開可能な活動を確認しました。
+        - 確認または検討した内容を記入します。
+    validations:
+      required: true
+  - type: textarea
+    id: information_sources
+    attributes:
+      label: 情報収集元
+      description: 根拠を確認できる公開URL、会話・実行記録の識別情報などを記入してください。公開に不適切な内容や秘密情報は含めません。
+      placeholder: "例: 公開リポジトリのPR URL、本人が確認した活動メモ"
+    validations:
+      required: true
+  - type: checkboxes
+    id: public_confirmation
+    attributes:
+      label: 公開可否
+      description: 個人として公開可能と確認できた場合のみ送信できます。未確認なら送信せず、確認を依頼してください。
+      options:
+        - label: 個人として公開可能と確認済み
+          required: true
+    validations:
+      required: true

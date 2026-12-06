@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import {access, readFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {activityLogMonthBuildRoute, loadActivityLog} from './activity-log-data.mjs';
+import {activityYearSectionsFromHtml, expectedRecentActivityLinks, hrefLinkCount, recentActivityLinksFromHtml} from './activity-log-build-expectations.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const build = path.join(root, 'build');
+const exists = async (file) => access(file).then(() => true, () => false);
+
+const publicRoutes = [
+  'docs/overview/index.html', 'docs/site-guide/index.html', 'docs/about/index.html',
+  'docs/brand-colors/index.html', 'docs/philosophy/index.html', 'docs/methodology/index.html',
+  'docs/task-management/index.html', 'docs/methodology/case-studies/index.html',
+  'docs/methodology/case-studies/activity-log-automation/index.html',
+  'docs/methodology/case-studies/activity-log-automation-details/index.html', 'docs/research/index.html',
+  'docs/task-management-validation/index.html', 'docs/environment/index.html',
+  'docs/activity-log/index.html', 'docs/contact/index.html',
+  'docs/privacy-policy/index.html', 'docs/cookie-policy/index.html',
+  'docs/terms-of-use/index.html', 'docs/copyright-license/index.html', 'docs/site-policy/index.html',
+  'docs/website/index.html', 'docs/legal/index.html',
+];
+
+for (const route of publicRoutes) {
+  assert.equal(await exists(path.join(build, route)), true, `公開ページが生成されていません: ${route}`);
+}
+
+const activityLog = await loadActivityLog();
+assert.deepEqual(activityLog.errors, [], 'Activity Log の年・月構成が有効である必要があります');
+for (const file of activityLog.monthFiles) {
+  const relative = path.relative(path.join(root, 'content', 'activity-log'), file).replaceAll(path.sep, '/');
+  const route = activityLogMonthBuildRoute(relative);
+  assert.ok(route, `月次ファイルのパスが不正です: ${relative}`);
+  assert.equal(await exists(path.join(build, route)), true,
+    `月次ファイルから公開ページが生成されていません: ${relative}`);
+}
+
+const categoryPages = [
+  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/docs/methodology/case-studies']],
+  ['docs/methodology/case-studies/index.html', '/docs/methodology/case-studies', ['/docs/methodology/case-studies/activity-log-automation']],
+  ['docs/research/index.html', '/docs/research', ['/docs/task-management-validation']],
+  ['docs/website/index.html', '/docs/website', ['/docs/site-guide', '/docs/site-policy', '/docs/brand-colors']],
+  ['docs/legal/index.html', '/docs/legal', ['/docs/privacy-policy', '/docs/cookie-policy', '/docs/terms-of-use', '/docs/copyright-license']],
+];
+
+for (const [file, categoryRoute, childRoutes] of categoryPages) {
+  const html = await readFile(path.join(build, file), 'utf8');
+  const listStart = html.indexOf('<section class=row>');
+  const listEnd = html.indexOf('</section>', listStart);
+  assert.ok(listStart >= 0 && listEnd > listStart, `${file} does not render its document card list`);
+  const cards = html.slice(listStart, listEnd);
+  const normalizedCards = cards.replaceAll(/href="([^"]+)\/"/gu, 'href="$1"');
+  for (const route of childRoutes) {
+    assert.ok(cards.includes(route), `${file} does not list ${route}`);
+  }
+  assert.equal(normalizedCards.includes(`href="${categoryRoute}"`), false, `${file} lists itself as a child`);
+  for (const internalRoute of ['activity-log-issue-registration', 'activity-log-issue-validator', 'activity-log-task-handler']) {
+    assert.equal(cards.includes(internalRoute), false, `${file} exposes an internal Activity Log manual`);
+  }
+}
+
+const sidebarCases = [
+  ['docs/methodology/case-studies/activity-log-automation/index.html', ['/docs/methodology/case-studies/activity-log-automation', '/docs/methodology/case-studies/activity-log-automation-details'], []],
+  ['docs/about/index.html', ['/docs/about'], ['/docs/overview', '/docs/philosophy', '/docs/environment']],
+  ['docs/website/index.html', ['/docs/website', '/docs/site-guide', '/docs/site-policy', '/docs/brand-colors'], ['/docs/contact']],
+  ['docs/legal/index.html', ['/docs/legal', '/docs/privacy-policy', '/docs/cookie-policy', '/docs/terms-of-use', '/docs/copyright-license'], ['/docs/site-guide', '/docs/contact']],
+];
+
+for (const [file, includedRoutes, excludedRoutes] of sidebarCases) {
+  const html = await readFile(path.join(build, file), 'utf8');
+  const sidebarStart = html.indexOf('<aside class="theme-doc-sidebar-container');
+  const sidebarEnd = html.indexOf('</aside>', sidebarStart);
+  assert.ok(sidebarStart >= 0 && sidebarEnd > sidebarStart, `${file} does not render its expected sidebar`);
+  const sidebar = html.slice(sidebarStart, sidebarEnd);
+  for (const route of includedRoutes) {
+    assert.ok(sidebar.includes(route), `${file} sidebar does not link ${route}`);
+  }
+  for (const route of excludedRoutes) {
+    assert.equal(sidebar.includes(route), false, `${file} sidebar should not link outside its content group: ${route}`);
+  }
+}
+
+for (const file of ['docs/overview/index.html', 'docs/philosophy/index.html', 'docs/environment/index.html', 'docs/contact/index.html']) {
+  const html = await readFile(path.join(build, file), 'utf8');
+  assert.equal(html.includes('<aside class="theme-doc-sidebar-container'), false, `${file} should not inherit a category sidebar`);
+}
+
+for (const route of [
+  'docs/activity-log-issue-registration/index.html',
+  'docs/activity-log-issue-validator/index.html',
+  'docs/activity-log-task-handler/index.html',
+]) {
+  assert.equal(await exists(path.join(build, route)), false, `内部運用文書が公開ページとして生成されています: /${route}`);
+}
+
+const introduction = await readFile(path.join(build, 'docs/methodology/case-studies/activity-log-automation/index.html'), 'utf8');
+assert.ok(introduction.includes('/docs/methodology/case-studies/activity-log-automation-details'), '一般向けページから詳細ページへリンクされていません');
+assert.doesNotMatch(introduction, /docs\/(?:procedures|design)\/|Validator|Task Handler|workflow_dispatch|GitHub Actions/u, '一般向けページに実装用語や詳細文書リンクが含まれています');
+const details = await readFile(path.join(build, 'docs/methodology/case-studies/activity-log-automation-details/index.html'), 'utf8');
+assert.ok(details.includes('仕組みの全体像'), '詳細ページの処理説明が生成されていません');
+assert.ok(details.includes('docs/procedures/activity-log-issue-registration.md'), '詳細ページの運用文書リンクが生成されていません');
+const guidelineRedirect = await readFile(path.join(build, 'docs/activity-log-guidelines/index.html'), 'utf8');
+assert.ok(guidelineRedirect.includes('/docs/activity-log'), '規約の旧URLがActivity Logへ転送されていません');
+assert.doesNotMatch(guidelineRedirect, /Activity Log の記録・更新規約/u, '運用文書本文が旧URLに生成されています');
+
+const november = await readFile(path.join(build, 'docs/activity-log/2026/2026-11/index.html'), 'utf8');
+assert.ok(november.includes('id=2026-11-29') || november.includes('id="2026-11-29"'), '代表日付アンカーが維持されていません');
+
+const activityIndex = await readFile(path.join(build, 'docs/activity-log/index.html'), 'utf8');
+const activityMonths = activityLog.monthFiles.map((file) => {
+  const relative = path.relative(path.join(root, 'content', 'activity-log'), file).replaceAll(path.sep, '/');
+  const [, year, month] = relative.match(/^(\d{4})\/\d{4}-(\d{2})\.md$/u) ?? [];
+  return `/docs/activity-log/${year}/${year}-${month}`;
+});
+const activityYearSections = activityYearSectionsFromHtml(activityIndex);
+const activitySidebarStart = activityIndex.indexOf('<aside class="theme-doc-sidebar-container');
+const activitySidebarEnd = activityIndex.indexOf('</aside>', activitySidebarStart);
+assert.ok(activitySidebarStart >= 0 && activitySidebarEnd > activitySidebarStart,
+  'Activity Log のサイドバーが生成されていません');
+const activitySidebar = activityIndex.slice(activitySidebarStart, activitySidebarEnd);
+for (const href of activityMonths) {
+  const year = href.match(/\/docs\/activity-log\/(\d{4})\//u)?.[1];
+  const yearSection = activityYearSections.find((section) => section.year === year);
+  assert.ok(yearSection, `Activity Log の月一覧に年セクションがありません: ${year}`);
+  assert.equal(hrefLinkCount(yearSection.html, href), 1, `Activity Log の月一覧にリンクがありません: ${href}`);
+  assert.ok(hrefLinkCount(activitySidebar, href) >= 1, `Activity Log のサイドバーにリンクがありません: ${href}`);
+}
+
+const home = await readFile(path.join(build, 'index.html'), 'utf8');
+const expectedRecentLinks = await expectedRecentActivityLinks(path.join(root, 'content', 'activity-log'), 3);
+const actualRecentLinks = recentActivityLinksFromHtml(home);
+assert.deepEqual(actualRecentLinks, expectedRecentLinks,
+  'Recent Activityの表示件数、順序、日付、月次URLまたはアンカーが正本と一致しません');
+
+console.log('カテゴリURLとページ一覧、Activity Log の旧URL・月次URL・日付アンカー、内部運用文書の非公開を確認しました。');
