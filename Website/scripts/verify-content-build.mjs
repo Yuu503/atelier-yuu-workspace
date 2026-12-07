@@ -42,7 +42,7 @@ for (const [route, target] of legacyRouteTargets) {
     `Legacy route has an incorrect canonical origin: /${route}`);
   assert.equal(normalizedPath(canonicalUrl.pathname), normalizedPath(target),
     `Legacy route has an incorrect canonical path: /${route}`);
-  assert.ok(html.includes(target), `Legacy route does not include its new target: /${route}`);
+  assert.ok(html.includes(normalizedPath(target)), `Legacy route does not include its new target: /${route}`);
   assert.doesNotMatch(html, /ページが見つかりません|Page Not Found|Page not found/u,
     `Legacy route rendered a Docusaurus 404: /${route}`);
 }
