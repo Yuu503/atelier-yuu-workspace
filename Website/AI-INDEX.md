@@ -1,7 +1,7 @@
 # AI向けコンテンツ索引
 
 > 作成日: 2026-11-29
-> 更新日: 2026-12-06
+> 更新日: 2026-12-07
 > 作成者: Codex
 
 この索引は、サイト文書の配置と役割を把握するための入口です。個別ページの内容・事実・公開範囲は各正本を確認してください。
@@ -14,7 +14,8 @@
 | 方法論・タスク管理 | `content/methodology/index.md`, `content/methodology/task-management.md` | 前者は進め方、後者はタスク管理の考え方 |
 | 方法論の実践事例 | `content/methodology/case-studies/index.md`, `content/methodology/case-studies/activity-log-automation.md` | Activity Log 自動運用を設計思想・確認済みの証跡・未検証範囲とともに紹介 |
 | 調査・技術検証 | `content/research/index.md`, `content/research/task-management-validation.md` | 結果、報告、未検証の条件を区別 |
-| サイト案内・運営・ブランド | `content/website/index.md`, `content/website/site-guide.md`, `content/website/site-policy.md`, `content/website/brand-colors.md` | 公開設定と承認済み方針に基づいて更新 |
+| サイト案内・運営 | `content/website/index.md`, `content/website/site-guide.md`, `content/website/site-policy.md` | 公開設定と承認済み方針に基づいて更新 |
+| ブランドカラー・テーマ実装 | `docs/design/brand-colors.md`, `src/css/custom.css`, `src/pages/index.module.css` | 内部の実装参照。配色変更やWCAG適合宣言の根拠にはせず、実際の検証を別途行う |
 | 法的情報・利用条件 | `content/legal/index.md`, `content/legal/privacy-policy.md`, `content/legal/cookie-policy.md`, `content/legal/terms-of-use.md`, `content/legal/copyright-license.md` | 実際の設定に基づき、未承認の連絡先や利用許諾を作らない |
 | 個人の技術的な活動記録 | `content/activity-log/index.md`, `content/activity-log/YYYY/YYYY-MM.md` | カテゴリ入口と月次正本。月次Markdownが記録の唯一の正本。記録対象・文章品質・選別と集約の正本は `../Docs/manuals/activity-log-operations.md`。Website固有のAI調査・選別・登録手順は `docs/procedures/activity-log-issue-registration.md`、Issue Formと入力契約の正本は `.github/ISSUE_TEMPLATE/activity-log.yml`。フォームの既定 Type `Operation` はAPI/CLIでの必須条件ではなく、指定不能なら省略して登録します。Validatorの入出力と境界は `docs/design/activity-log-issue-validator.md`、検証済みタスクを月次Markdownへ反映する契約は `docs/design/activity-log-task-handler.md` を参照 |
 | Activity Log 自動処理 | `.github/workflows/activity-log-automation.yml`, `scripts/activity-log-task-automation.mjs` | 信頼済み main から Issue を再取得し、Validator・Handler・App認証・PR・必須CI・Pages公開確認を行う。失敗時はIssueをcloseしない |

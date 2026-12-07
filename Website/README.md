@@ -1,7 +1,7 @@
 # Atelier Yuu のウェブサイト
 
 > 作成日: 2026-11-28
-> 更新日: 2026-12-06
+> 更新日: 2026-12-07
 > 作成者: Codex
 
 `https://atelier-yuu.dev/` で公開する個人サイトです。個人の考え方、方法、調査・実践、公開可能な活動を日本語中心で紹介し、自己紹介や学びの振り返りに活用します。サイトの概要は [`content/about/overview.md`](content/about/overview.md)、訪問者向けの案内は [`content/website/site-guide.md`](content/website/site-guide.md) を参照してください。
@@ -43,7 +43,7 @@ npm run build
 - `AI-INDEX.md`: AI向けコンテンツ索引
 - `content/methodology/task-management.md`, `content/research/task-management-validation.md`: タスク管理の考え方と技術検証
 - `content/methodology/case-studies/`: 方法論の実践事例。Activity Log 自動運用の紹介と、カテゴリ内のページ一覧を掲載します。
-- `../Docs/workflows/personal-practice-and-research-publication.md`, `../Docs/manuals/activity-log-operations.md`: それぞれ `/docs/methodology/practice-and-research`、`/docs/activity-log/operations` で直接表示する個人Workspace Docs正本です。
+- `../Docs/workflows/personal-practice-and-research-publication.md`, `../Docs/manuals/activity-log-operations.md`: それぞれ `/workspace-docs/methodology/practice-and-research`、`/workspace-docs/activity-log/operations` で直接表示する個人Workspace Docs正本です。`/docs/...` の旧URLも転送ページで維持します。
 - `content/activity-log/YYYY/YYYY-MM.md`: Activity Logの月次正本。個人の技術的な活動を選別し、記録規約に従って記載します。
 - `scripts/activity-log-data.mjs`, `scripts/prepare-activity-log.mjs`: 月次Markdownの読み込み・検証とトップページ用データの生成。
 - `.github/ISSUE_TEMPLATE/activity-log.yml`: Activity Log更新依頼のフォームと入力契約の正本。フォームの既定 Type `Operation` とAIの必須登録条件は異なります。API/CLIでTypeを設定できない場合も省略して実際に登録し、登録後にタイトル・本文・必須ラベルを再取得確認します。AIの登録条件・手順は [`docs/procedures/activity-log-issue-registration.md`](docs/procedures/activity-log-issue-registration.md) を参照してください。

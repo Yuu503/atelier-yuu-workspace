@@ -3,12 +3,14 @@ title: Activity Log
 description: 個人の活動・学習・技術検証を記録し、振り返りや交流に活かすためのページ。
 displayed_sidebar: activityLogSidebar
 slug: /activity-log
+pagination_prev: null
+pagination_next: null
 ---
 
 # 活動記録
 
 > 作成日: 2026-11-28
-> 更新日: 2026-11-30
+> 更新日: 2026-12-07
 > 作成者: Codex
 
 import ActivityLogMonths from '@site/src/components/ActivityLogMonths';

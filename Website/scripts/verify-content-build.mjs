@@ -11,7 +11,7 @@ const exists = async (file) => access(file).then(() => true, () => false);
 
 const publicRoutes = [
   'docs/overview/index.html', 'docs/site-guide/index.html', 'docs/about/index.html',
-  'docs/brand-colors/index.html', 'docs/philosophy/index.html', 'docs/methodology/index.html',
+  'docs/philosophy/index.html', 'docs/methodology/index.html',
   'workspace-docs/methodology/practice-and-research/index.html',
   'docs/task-management/index.html', 'docs/methodology/case-studies/index.html',
   'docs/methodology/case-studies/activity-log-automation/index.html',
@@ -66,6 +66,7 @@ const sitemapPaths = new Set(sitemap.split('<loc>').slice(1).map((entry) => {
 for (const route of workspaceRoutes.keys()) {
   assert.equal(sitemapPaths.has(`/${route}`), true, `Canonical Workspace Docs route is missing from sitemap: /${route}`);
 }
+assert.equal(sitemapPaths.has('/docs/brand-colors'), false, 'brand-color implementation material must not be listed in sitemap');
 for (const route of legacyRouteTargets.keys()) {
   assert.equal(sitemapPaths.has(`/${route}`), false, `Legacy redirect route must not be listed in sitemap: /${route}`);
 }
@@ -84,7 +85,7 @@ const categoryPages = [
   ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/workspace-docs/methodology/practice-and-research', '/docs/methodology/case-studies']],
   ['docs/methodology/case-studies/index.html', '/docs/methodology/case-studies', ['/docs/methodology/case-studies/activity-log-automation']],
   ['docs/research/index.html', '/docs/research', ['/docs/task-management-validation']],
-  ['docs/website/index.html', '/docs/website', ['/docs/site-guide', '/docs/site-policy', '/docs/brand-colors']],
+  ['docs/website/index.html', '/docs/website', ['/docs/site-guide', '/docs/site-policy']],
   ['docs/legal/index.html', '/docs/legal', ['/docs/privacy-policy', '/docs/cookie-policy', '/docs/terms-of-use', '/docs/copyright-license']],
 ];
 
@@ -107,7 +108,7 @@ for (const [file, categoryRoute, childRoutes] of categoryPages) {
 const sidebarCases = [
   ['docs/methodology/case-studies/activity-log-automation/index.html', ['/docs/methodology/case-studies/activity-log-automation', '/docs/methodology/case-studies/activity-log-automation-details'], []],
   ['docs/about/index.html', ['/docs/about'], ['/docs/overview', '/docs/philosophy', '/docs/environment']],
-  ['docs/website/index.html', ['/docs/website', '/docs/site-guide', '/docs/site-policy', '/docs/brand-colors'], ['/docs/contact']],
+  ['docs/website/index.html', ['/docs/website', '/docs/site-guide', '/docs/site-policy'], ['/docs/contact', '/docs/brand-colors']],
   ['docs/legal/index.html', ['/docs/legal', '/docs/privacy-policy', '/docs/cookie-policy', '/docs/terms-of-use', '/docs/copyright-license'], ['/docs/site-guide', '/docs/contact']],
 ];
 
@@ -129,6 +130,16 @@ for (const file of ['docs/overview/index.html', 'docs/philosophy/index.html', 'd
   const html = await readFile(path.join(build, file), 'utf8');
   assert.equal(html.includes('<aside class="theme-doc-sidebar-container'), false, `${file} should not inherit a category sidebar`);
 }
+
+for (const route of workspaceRoutes.keys()) {
+  const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
+  assert.equal(html.includes('<aside class="theme-doc-sidebar-container'), false,
+    `Workspace Docs route should not render a standalone sidebar: /${route}`);
+  assert.doesNotMatch(html, />Workspace Docs</u, `Workspace Docs category should not be shown: /${route}`);
+}
+
+assert.equal(await exists(path.join(build, 'docs/brand-colors/index.html')), false,
+  'brand-color implementation material must not generate a public page');
 
 for (const route of [
   'docs/activity-log-issue-registration/index.html',
@@ -169,6 +180,13 @@ const activitySidebarEnd = activityIndex.indexOf('</aside>', activitySidebarStar
 assert.ok(activitySidebarStart >= 0 && activitySidebarEnd > activitySidebarStart,
   'Activity Log のサイドバーが生成されていません');
 const activitySidebar = activityIndex.slice(activitySidebarStart, activitySidebarEnd);
+assert.equal(hrefLinkCount(activitySidebar, '/docs/activity-log'), 1,
+  'Activity Log overview should appear once as the linked sidebar category');
+assert.equal(activitySidebar.includes('/workspace-docs/activity-log/operations'), false,
+  'Activity Log manual should be linked from its article, not the sidebar');
+const activityPagination = activityIndex.match(/<nav\b[^>]*pagination-nav[^>]*>([\s\S]*?)<\/nav>/u)?.[1] ?? '';
+assert.equal(/<a\b/u.test(activityPagination), false,
+  'Activity Log overview should not paginate into a month');
 for (const href of activityMonths) {
   const year = href.match(/\/docs\/activity-log\/(\d{4})\//u)?.[1];
   const yearSection = activityYearSections.find((section) => section.year === year);

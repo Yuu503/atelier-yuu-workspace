@@ -1,12 +1,12 @@
 # Website公開・CI設計
 
 > 作成日: 2026-12-06 JST  
-> 更新日: 2026-12-06 JST  
+> 更新日: 2026-12-07 JST
 > 作成者: Codex
 
 ## 所有と公開範囲
 
-個人の実践方法の編集正本はAtelier Yuu Workspace `Docs/`、Website固有の自己紹介・公開説明・研究索引・Activity Log月次記録・法務・ブランド・サイト実装契約は `Website/` です。Websiteが公開することと、Gitに存在することは別々に判断します。
+個人の実践方法の編集正本はAtelier Yuu Workspace `Docs/`、Website固有の自己紹介・公開説明・研究索引・Activity Log月次記録・法務・サイト実装契約は `Website/` です。ブランドカラーとテーマの技術参照は `Website/docs/design/brand-colors.md` に置きます。Websiteが公開することと、Gitに存在することは別々に判断します。
 
 Docusaurus 3.10.2 classic presetのWebsite content docs pluginを維持し、Workspace `Docs/` には `workspaceDocs` plugin instanceを追加します。Website pluginは `path: 'content'` / `routeBasePath: 'docs'` を維持します。Workspace pluginは `path: '../Docs'`、`routeBasePath: 'workspace-docs'` とし、2つの公開Docsを `/workspace-docs/...` で公開します。既存の `/docs/activity-log/operations` と `/docs/methodology/practice-and-research` は転送ページで維持し、各pluginのsource rootを分離します。単一pluginをrepo rootに置く案はAteliers `Website/src/pages/markdown-page.mdx` にloader overlapを起こし、content pluginにoutside-root Docsを加える案は静的DocItem生成に失敗しました。Docusaurus公式の[複数docs instance](https://docusaurus.io/docs/docs-multi-instance)を使い、従来の `/docs/...` URLを維持しています。
 
@@ -14,13 +14,14 @@ Docusaurus 3.10.2 classic presetのWebsite content docs pluginを維持し、Wor
 | --- | --- | --- |
 | `Website/content/about/**`、`methodology/**`、`research/**`、`website/**`、`legal/**` | Website固有の紹介・公開説明・記事 | 既存 `/docs/...` routeをslugで維持 |
 | `Website/content/activity-log/YYYY/YYYY-MM.md` | 月次の公開活動記録原本 | `/docs/activity-log/YYYY/YYYY-MM` |
+| `Website/docs/design/brand-colors.md` | ブランドカラーとテーマCSSの内部参照 | Docusaurus生成対象外 |
 | `Docs/workflows/personal-practice-and-research-publication.md` | 個人の調査・実践・共有方法 | `/workspace-docs/methodology/practice-and-research`（旧pathは転送） |
 | `Docs/manuals/activity-log-operations.md` | 公開Activity Logの記録原則とWebsite/Hub境界 | `/workspace-docs/activity-log/operations`（旧pathは転送） |
 | `Website/docs/**` とそれ以外の `Docs/**` | Website実装契約・非掲載Workspace文書 | Docusaurus生成対象外 |
 
-Methodology・Activity Logページは読者向けの案内と公開記録の役割を保ち、Workspace Docsは方法の正本として直接リンクします。Activity Logの最新月探索はWebsite実行ディレクトリから `content/activity-log/` を読み続け、月次原本、Recent Activity、過去blog URL redirect、日付anchorを維持します。Issue Form・登録Procedure・Validator/HandlerはWebsite固有の実装契約としてWebsite側に保持します。
+Methodology・Activity Logページは読者向けの案内と公開記録の役割を保ち、読者にとっての分類名でないWorkspace Docs専用サイドバーは表示しません。WorkflowはMethodology、記録ManualはActivity Logの内容から参照し、各文書から関連するWebsiteページへ戻れるようにします。Activity Logの最新月探索はWebsite実行ディレクトリから `content/activity-log/` を読み続け、月次原本、Recent Activity、過去blog URL redirect、日付anchorを維持します。Issue Form・登録Procedure・Validator/HandlerはWebsite固有の実装契約としてWebsite側に保持します。
 
-Website contentには別Docs plugin instanceと同じrouteBasePathを使う場合も既存routeを保てるslugを追加します。Workspace Docsのslugは専用route base内の相対pathを指定します。WebsiteのsidebarsからはWorkspace Docsのcanonical routeへリンクし、`workspaceDocs` sidebarではDocs root相対IDを使います。旧 `/docs/...` URLにはcanonical/noindex付きの転送ページを置きます。`Website/AGENTS.md` から登録Procedureへの既存入口は変えません。
+Website contentには別Docs plugin instanceと同じrouteBasePathを使う場合も既存routeを保てるslugを追加します。Workspace Docsのslugは専用route base内の相対pathを指定します。Websiteのsidebarsまたは本文からWorkspace Docsのcanonical routeへリンクします。旧 `/docs/...` URLにはcanonical/noindex付きの転送ページを置きます。`Website/AGENTS.md` から登録Procedureへの既存入口は変えません。
 
 ## CI変更検出と実行条件
 
