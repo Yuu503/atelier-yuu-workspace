@@ -168,7 +168,7 @@ const config: Config = {
           'workflows/personal-practice-and-research-publication.md',
           'manuals/activity-log-operations.md',
         ],
-        sidebarPath: './workspace-docs-sidebars.ts',
+        sidebarPath: false,
         editUrl: 'https://github.com/Yuu503/atelier-yuu-workspace/edit/main/Docs/',
       },
     ],

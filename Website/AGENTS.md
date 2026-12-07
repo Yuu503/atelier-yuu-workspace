@@ -1,7 +1,7 @@
 # リポジトリ共通ルール
 
 > 作成日: 2026-11-28
-> 更新日: 2026-12-06
+> 更新日: 2026-12-07
 > 作成者: Codex
 
 このファイルは、本リポジトリで作業する人間と AI エージェントに適用します。利用者の明示的な指示、[Atelier Yuu Workspaceの個人補足](../AGENTS.md)、[Ateliers Workspaceの共通開発規約](https://github.com/Ateliers-Dev/ateliers-workspace/blob/main/AGENTS.md)、公開範囲と秘密情報の取り扱いを守ってください。
@@ -36,7 +36,8 @@ Website contentの公開URLは front matter の `slug` で維持し、`/docs/...
 | 方法論・タスク管理 | `content/methodology/index.md`、`content/methodology/task-management.md` |
 | 調査・技術検証 | `content/research/index.md`、`content/research/task-management-validation.md` |
 | Activity Logの説明と月別正本 | `content/activity-log/index.md`、`content/activity-log/YYYY/YYYY-MM.md` |
-| サイト案内・運営・ブランドデザイン | `content/website/index.md`、`content/website/site-guide.md`、`content/website/site-policy.md`、`content/website/brand-colors.md` |
+| サイト案内・運営 | `content/website/index.md`、`content/website/site-guide.md`、`content/website/site-policy.md` |
+| ブランドカラーとテーマ実装の内部記録 | `docs/design/brand-colors.md` |
 | 法的情報・利用条件 | `content/legal/index.md`、`content/legal/privacy-policy.md`、`content/legal/cookie-policy.md`、`content/legal/terms-of-use.md`、`content/legal/copyright-license.md` |
 | Activity Logの公開記録Manual | `../Docs/manuals/activity-log-operations.md` |
 | 個人実践・調査公開Workflow | `../Docs/workflows/personal-practice-and-research-publication.md` |
@@ -77,7 +78,7 @@ Website contentの公開URLは front matter の `slug` で維持し、`/docs/...
 
 ## 変更と確認
 
-- Docusaurusのページ構成は `docusaurus.config.ts` と `sidebars.ts` を確認して変更します。Docs pluginは `content/` と `../Docs/` の選択済みファイルだけを生成し、Workspace Docsは専用 `workspace-docs` routeへ公開し、`Website/docs/`の登録手順やValidator/Handler設計は取り込みません。
+- Docusaurusのページ構成は `docusaurus.config.ts` と `sidebars.ts` を確認して変更します。Docs pluginは `content/` と `../Docs/` の選択済みファイルだけを生成し、Workspace Docsは専用 `workspace-docs` routeへ公開して独立サイドバーを表示せず、`Website/docs/`の登録手順やValidator/Handler設計は取り込みません。
 - Activity Logを変更する際は専用規約の検証手順に従います。既存活動を無断で書き換えたり、依頼対象期間外の活動を追加したりしません。
 - Activity Log の自動実行を変更する際は、Validator・Task Handler・Issue登録仕様との整合、最小権限、App tokenによるイベント連鎖、PR差分許可リスト、Pages公開確認を検証します。Issue本文をshellへ展開せず、失敗時にIssueをcloseしません。
 - 依存関係を更新する前に、`package.json` の `overrides` が依存グラフや脆弱性修正に与える影響を再評価します。必要な場合はロックファイルも更新し、ビルドと型チェックを確認します。

@@ -1,7 +1,7 @@
 # 開発・運用文書索引
 
 > 作成日: 2026-11-30
-> 更新日: 2026-12-06
+> 更新日: 2026-12-07
 > 作成者: Codex
 
 この索引は、`docs/` にある開発・運用文書を分類別に探すための一覧です。配置基準と利用方法は [`README.md`](README.md) を参照してください。
@@ -9,11 +9,12 @@
 ## Policies（方針・規約）
 
 - [policies/README.md](policies/README.md): 方針・規約・判断基準の保存先。
-- [Activity Log 公開記録Manual](../../Docs/manuals/activity-log-operations.md): 記録対象、公開判断、文章品質と月次Markdownの扱いに関するWorkspace正本。Websiteでは `/docs/activity-log/operations` で直接表示。
+- [Activity Log 公開記録Manual](../../Docs/manuals/activity-log-operations.md): 記録対象、公開判断、文章品質と月次Markdownの扱いに関するWorkspace正本。Websiteでは `/workspace-docs/activity-log/operations` で直接表示し、旧URL `/docs/activity-log/operations` は転送。
 
 ## Design（設計・実装仕様）
 
 - [design/README.md](design/README.md): 設計・アーキテクチャ・実装契約の保存先。
+- [ブランドカラー・テーマ実装の内部記録](design/brand-colors.md): CSSの配色トークンと旧公開資料の計算値。現行のWCAG適合を宣言する資料ではありません。
 - [Activity Log Issue Validator](design/activity-log-issue-validator.md): Issue入力、認可、状態判定、検証結果の契約。
 - [Activity Log Task Handler](design/activity-log-task-handler.md): 検証済みタスクの月次記録への反映、競合・再実行の契約。
 

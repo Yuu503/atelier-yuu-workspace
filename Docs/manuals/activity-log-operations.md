@@ -5,7 +5,7 @@ slug: /activity-log/operations
 # 公開Activity Log記録Manual
 
 > 作成日: 2026-12-06 JST  
-> 更新日: 2026-12-06 JST  
+> 更新日: 2026-12-07 JST
 > 作成者: Codex
 
 ## 目的と正本
@@ -27,3 +27,5 @@ Atelier Yuu WebsiteのActivity Logは、個人として公開できる活動を�
 ## 現行性
 
 このManualは旧Websiteローカルcheckoutの `docs/activity-log-guidelines.md` とHub内運用記録を照合して再構成した方法論です。公開Websiteとcheckoutの同一性、現在のファイル構成・build・自動生成・公開設定は確認していません。現行動作や自動化実装の説明には、対象Websiteの対応する編集正本を別途照合してください。
+
+WebsiteのActivity Log一覧へ戻る場合は[Activity Log](/docs/activity-log)を開いてください。
