@@ -1,6 +1,3 @@
----
-slug: /methodology/practice-and-research
----
 
 # 個人実践・調査公開Workflow
 
@@ -27,5 +24,3 @@ Methodologyは個人の実践の進め方を紹介し、Researchは調査・技�
 ## 適用限界
 
 旧Websiteのmethodology原文には、当時「AIによる活動Log更新・集計は将来案」との記載があります。これは2026-11-29の文書記録で、現在のWebsite機能・自動化の有無を示す証拠ではありません。現行サイトやRepositoryの変更、公開先、更新頻度、運用設定は別途確認します。本Workflowの記録は実行許可や自動化の有効化になりません。
-
-Websiteの概要へ戻る場合は[Methodology](/docs/methodology)を開いてください。

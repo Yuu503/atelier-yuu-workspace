@@ -30,7 +30,6 @@ const sidebars: SidebarsConfig = {
       link: {type: 'doc', id: 'methodology/index'},
       items: [
         {type: 'doc', id: 'methodology/task-management'},
-        {type: 'link', label: '個人実践・調査公開Workflow', href: '/workspace-docs/methodology/practice-and-research'},
         {
           type: 'category',
           label: '実践事例',

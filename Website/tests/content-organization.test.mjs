@@ -8,13 +8,19 @@ const root = new URL('../', import.meta.url);
 const exists = async (path) => access(new URL(path, root)).then(() => true, () => false);
 const read = async (path) => (await readFile(new URL(path, root), 'utf8')).replaceAll('\r\n', '\n');
 
-test('Docusaurus publishes content/ under the existing /docs route', async () => {
+test('Docusaurus publishes Website content only and keeps the /docs route', async () => {
   const config = await read('docusaurus.config.ts');
   assert.match(config, /docs:\s*\{\s*path:\s*['"]content['"]\s*,\s*routeBasePath:\s*['"]docs['"]/);
   assert.match(config, /'\*\*\/\*\.\{md,mdx\}'/);
-  assert.match(config, /path: '\.\.\/Docs'[\s\S]*?'manuals\/activity-log-operations\.md'/);
-  assert.match(config, /id: 'workspaceDocs'/);
-  assert.match(config, /sidebarPath: false/u, 'Workspace Docs should not expose an independent sidebar');
+  assert.doesNotMatch(config, /workspaceDocs|workspace-docs|path:\s*['"]\.\.\/Docs['"]/u,
+    'Workspace Docs must not be a Docusaurus source or route');
+  for (const [route, target] of [
+    ['/docs/activity-log/operations', '/docs/activity-log'],
+    ['/docs/methodology/practice-and-research', '/docs/methodology'],
+  ]) {
+    assert.ok(config.includes(`from: '${route}'`) && config.includes(`to: '${target}'`),
+      `The retired route ${route} should lead to its relevant Website overview`);
+  }
 });
 
 test('public pages follow the approved category structure and contact remains independent', async () => {
@@ -151,8 +157,11 @@ test('sidebars stay within their content groups and About is the last internal n
   assert.match(siteGuide, /^displayed_sidebar: websiteSidebar$/mu);
   assert.equal(await exists('docs/design/brand-colors.md'), true, 'brand implementation reference should remain internal');
   assert.equal(await exists('content/website/brand-colors.md'), false, 'brand colors should not remain published');
-  assert.match(await read('../Docs/manuals/activity-log-operations.md'), /\[Activity Log\]\(\/docs\/activity-log\)/u);
-  assert.match(await read('../Docs/workflows/personal-practice-and-research-publication.md'), /\[Methodology\]\(\/docs\/methodology\)/u);
+  assert.match(await read('../Docs/manuals/activity-log-operations.md'), /## 記録の原則/u);
+  assert.doesNotMatch(await read('../Docs/manuals/activity-log-operations.md'), /\/docs\/activity-log/u,
+    'Workspace Manual must not depend on a Website URL');
+  assert.doesNotMatch(await read('../Docs/workflows/personal-practice-and-research-publication.md'), /slug:|\/docs\/methodology/u,
+    'Workspace Workflow must not depend on Website front matter or return links');
 
   const navbar = config.slice(config.indexOf('navbar: {'), config.indexOf('footer: {'));
   const githubIndex = navbar.indexOf("label: 'GitHub'");
@@ -235,7 +244,9 @@ test('Workspace Docs links stay contextual without a user-facing category', asyn
     read('../Docs/workflows/personal-practice-and-research-publication.md'),
   ]);
   assert.match(activity, /公開Activity Log記録Manual/);
-  assert.match(workflow, /\[Methodology\]\(\/docs\/methodology\)/u);
+  assert.match(activity, /https:\/\/github\.com\/Yuu503\/atelier-yuu-workspace\/blob\/main\/Docs\/manuals\/activity-log-operations\.md/u);
+  assert.doesNotMatch(workflow, /slug:|Websiteの概要へ戻る/u);
+  assert.equal(await exists('../Docs/workflows/personal-practice-and-research-publication.md'), true);
   assert.equal(await exists('workspace-docs-sidebars.ts'), false, 'unused Workspace Docs sidebar should be removed');
 });
 

@@ -9,7 +9,7 @@
 ## Policies（方針・規約）
 
 - [policies/README.md](policies/README.md): 方針・規約・判断基準の保存先。
-- [Activity Log 公開記録Manual](../../Docs/manuals/activity-log-operations.md): 記録対象、公開判断、文章品質と月次Markdownの扱いに関するWorkspace正本。Websiteでは `/workspace-docs/activity-log/operations` で直接表示し、旧URL `/docs/activity-log/operations` は転送。
+- [Activity Log 公開記録Manual](../../Docs/manuals/activity-log-operations.md): 記録対象、公開判断、文章品質と月次Markdownの扱いに関するWorkspace正本。WebsiteのActivity Log概要からGitHub上の正本へ案内します。
 
 ## Design（設計・実装仕様）
 
