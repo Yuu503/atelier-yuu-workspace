@@ -74,7 +74,7 @@ for (const file of activityLog.monthFiles) {
 }
 
 const categoryPages = [
-  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', 'https://github.com/Yuu503/atelier-yuu-workspace/blob/main/Docs/workflows/personal-practice-and-research-publication.md', '/docs/methodology/case-studies']],
+  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/docs/methodology/case-studies']],
   ['docs/methodology/case-studies/index.html', '/docs/methodology/case-studies', ['/docs/methodology/case-studies/activity-log-automation']],
   ['docs/research/index.html', '/docs/research', ['/docs/task-management-validation']],
   ['docs/website/index.html', '/docs/website', ['/docs/site-guide', '/docs/site-policy']],
@@ -96,6 +96,11 @@ for (const [file, categoryRoute, childRoutes] of categoryPages) {
     assert.equal(cards.includes(internalRoute), false, `${file} exposes an internal Activity Log manual`);
   }
 }
+
+const methodologyPage = await readFile(path.join(build, 'docs/methodology/index.html'), 'utf8');
+assert.ok(methodologyPage.includes(
+  'https://github.com/Yuu503/atelier-yuu-workspace/blob/main/Docs/workflows/personal-practice-and-research-publication.md'),
+'Methodology must link to the Workspace publication Workflow source');
 
 const sidebarCases = [
   ['docs/methodology/case-studies/activity-log-automation/index.html', ['/docs/methodology/case-studies/activity-log-automation', '/docs/methodology/case-studies/activity-log-automation-details'], []],
