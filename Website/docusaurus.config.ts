@@ -127,12 +127,6 @@ const config: Config = {
           ],
           sidebarPath: './sidebars.ts',
         },
-        sitemap: {
-          ignorePatterns: [
-            'https://atelier-yuu.dev/docs/activity-log/operations',
-            'https://atelier-yuu.dev/docs/methodology/practice-and-research',
-          ],
-        },
         blog: false,
         theme: {
           customCss: './src/css/custom.css',
@@ -147,6 +141,8 @@ const config: Config = {
       {
         redirects: [
           {from: '/docs/activity-log-guidelines', to: '/docs/activity-log'},
+          {from: '/docs/activity-log/operations', to: '/docs/activity-log'},
+          {from: '/docs/methodology/practice-and-research', to: '/docs/methodology'},
           {from: '/blog', to: latestActivityDoc},
           {from: '/blog/page/2', to: '/docs/activity-log/2026/2026-10'},
           {from: ['/blog/archive', '/blog/tags'], to: latestActivityDoc},
@@ -155,21 +151,6 @@ const config: Config = {
           {from: '/blog/tags/slack', to: '/docs/activity-log/2026/2026-11#2026-11-19'},
           ...legacyActivityRoutes,
         ],
-      },
-    ],
-    [
-      '@docusaurus/plugin-content-docs',
-      {
-        id: 'workspaceDocs',
-        path: '../Docs',
-        routeBasePath: 'workspace-docs',
-        tagsBasePath: 'workspace-tags',
-        include: [
-          'workflows/personal-practice-and-research-publication.md',
-          'manuals/activity-log-operations.md',
-        ],
-        sidebarPath: false,
-        editUrl: 'https://github.com/Yuu503/atelier-yuu-workspace/edit/main/Docs/',
       },
     ],
   ],

@@ -109,10 +109,8 @@ jobs:
 
           verify_route /docs/methodology '方法論'
           verify_route /docs/activity-log '活動記録'
-          verify_route /workspace-docs/activity-log/operations '公開Activity Log記録Manual'
-          verify_route /docs/activity-log/operations 'workspace-docs/activity-log/operations'
-          verify_route /workspace-docs/methodology/practice-and-research '個人実践・調査公開Workflow'
-          verify_route /docs/methodology/practice-and-research 'workspace-docs/methodology/practice-and-research'
+          verify_route /docs/activity-log/operations '/docs/activity-log'
+          verify_route /docs/methodology/practice-and-research '/docs/methodology'
         working-directory: Website
 
       - name: Upload build artifact

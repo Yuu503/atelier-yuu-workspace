@@ -12,12 +12,11 @@ const exists = async (file) => access(file).then(() => true, () => false);
 const publicRoutes = [
   'docs/overview/index.html', 'docs/site-guide/index.html', 'docs/about/index.html',
   'docs/philosophy/index.html', 'docs/methodology/index.html',
-  'workspace-docs/methodology/practice-and-research/index.html',
   'docs/task-management/index.html', 'docs/methodology/case-studies/index.html',
   'docs/methodology/case-studies/activity-log-automation/index.html',
   'docs/methodology/case-studies/activity-log-automation-details/index.html', 'docs/research/index.html',
   'docs/task-management-validation/index.html', 'docs/environment/index.html',
-  'docs/activity-log/index.html', 'workspace-docs/activity-log/operations/index.html', 'docs/contact/index.html',
+  'docs/activity-log/index.html', 'docs/contact/index.html',
   'docs/privacy-policy/index.html', 'docs/cookie-policy/index.html',
   'docs/terms-of-use/index.html', 'docs/copyright-license/index.html', 'docs/site-policy/index.html',
   'docs/website/index.html', 'docs/legal/index.html',
@@ -28,32 +27,22 @@ for (const route of publicRoutes) {
 }
 
 
-const workspaceRoutes = new Map([
-  ['workspace-docs/activity-log/operations', '公開Activity Log記録Manual'],
-  ['workspace-docs/methodology/practice-and-research', '個人実践・調査公開Workflow'],
-]);
 const legacyRouteTargets = new Map([
-  ['docs/activity-log/operations', '/workspace-docs/activity-log/operations/'],
-  ['docs/methodology/practice-and-research', '/workspace-docs/methodology/practice-and-research/'],
+  ['docs/activity-log/operations', '/docs/activity-log/'],
+  ['docs/methodology/practice-and-research', '/docs/methodology/'],
 ]);
-
-for (const [route, expectedHeading] of workspaceRoutes) {
-  const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
-  assert.ok(html.includes(expectedHeading), `Workspace Docs route has unexpected SSR content: /${route}`);
-  assert.doesNotMatch(html, /ページが見つかりません|Page Not Found|Page not found/u,
-    `Workspace Docs route rendered a Docusaurus 404: /${route}`);
-}
 
 for (const [route, target] of legacyRouteTargets) {
   const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
   const canonicalTag = html.match(/<link\b[^>]*>/gi)?.find((tag) => /\brel=["']?canonical["']?/i.test(tag));
   const canonicalHref = canonicalTag?.match(/\bhref=["']?([^"'\s>]+)["']?/i)?.[1];
-  const robotsTag = html.match(/<meta\b[^>]*>/gi)?.find((tag) => /\bname=["']?robots["']?/i.test(tag));
-  const robotsContent = robotsTag?.match(/\bcontent=["']?([^"'\s/>]+)["']?/i)?.[1];
-  assert.equal(canonicalHref, `https://atelier-yuu.dev${target}`, `Legacy route has an incorrect canonical URL: /${route}`);
-  assert.ok(robotsContent?.toLowerCase().split(/\s+/).includes('noindex'),
-    `Legacy route must be noindex: /${route}`);
-  assert.ok(html.includes(target), `Legacy route does not include its new target: /${route}`);
+  const canonicalUrl = canonicalHref ? new URL(canonicalHref, 'https://atelier-yuu.dev') : null;
+  const normalizedPath = (value) => value.endsWith('/') ? value.slice(0, -1) : value;
+  assert.equal(canonicalUrl?.origin, 'https://atelier-yuu.dev',
+    `Legacy route has an incorrect canonical origin: /${route}`);
+  assert.equal(normalizedPath(canonicalUrl.pathname), normalizedPath(target),
+    `Legacy route has an incorrect canonical path: /${route}`);
+  assert.ok(html.includes(normalizedPath(target)), `Legacy route does not include its new target: /${route}`);
   assert.doesNotMatch(html, /ページが見つかりません|Page Not Found|Page not found/u,
     `Legacy route rendered a Docusaurus 404: /${route}`);
 }
@@ -63,8 +52,11 @@ const sitemapPaths = new Set(sitemap.split('<loc>').slice(1).map((entry) => {
   const pathname = new URL(entry.split('</loc>')[0]).pathname;
   return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }));
-for (const route of workspaceRoutes.keys()) {
-  assert.equal(sitemapPaths.has(`/${route}`), true, `Canonical Workspace Docs route is missing from sitemap: /${route}`);
+for (const route of [
+  'workspace-docs/activity-log/operations',
+  'workspace-docs/methodology/practice-and-research',
+]) {
+  assert.equal(sitemapPaths.has(`/${route}`), false, `Withdrawn Workspace Docs route must not appear in sitemap: /${route}`);
 }
 assert.equal(sitemapPaths.has('/docs/brand-colors'), false, 'brand-color implementation material must not be listed in sitemap');
 for (const route of legacyRouteTargets.keys()) {
@@ -82,7 +74,7 @@ for (const file of activityLog.monthFiles) {
 }
 
 const categoryPages = [
-  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/workspace-docs/methodology/practice-and-research', '/docs/methodology/case-studies']],
+  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/docs/methodology/case-studies']],
   ['docs/methodology/case-studies/index.html', '/docs/methodology/case-studies', ['/docs/methodology/case-studies/activity-log-automation']],
   ['docs/research/index.html', '/docs/research', ['/docs/task-management-validation']],
   ['docs/website/index.html', '/docs/website', ['/docs/site-guide', '/docs/site-policy']],
@@ -104,6 +96,11 @@ for (const [file, categoryRoute, childRoutes] of categoryPages) {
     assert.equal(cards.includes(internalRoute), false, `${file} exposes an internal Activity Log manual`);
   }
 }
+
+const methodologyPage = await readFile(path.join(build, 'docs/methodology/index.html'), 'utf8');
+assert.ok(methodologyPage.includes(
+  'https://github.com/Yuu503/atelier-yuu-workspace/blob/main/Docs/workflows/personal-practice-and-research-publication.md'),
+'Methodology must link to the Workspace publication Workflow source');
 
 const sidebarCases = [
   ['docs/methodology/case-studies/activity-log-automation/index.html', ['/docs/methodology/case-studies/activity-log-automation', '/docs/methodology/case-studies/activity-log-automation-details'], []],
@@ -131,11 +128,11 @@ for (const file of ['docs/overview/index.html', 'docs/philosophy/index.html', 'd
   assert.equal(html.includes('<aside class="theme-doc-sidebar-container'), false, `${file} should not inherit a category sidebar`);
 }
 
-for (const route of workspaceRoutes.keys()) {
-  const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
-  assert.equal(html.includes('<aside class="theme-doc-sidebar-container'), false,
-    `Workspace Docs route should not render a standalone sidebar: /${route}`);
-  assert.doesNotMatch(html, />Workspace Docs</u, `Workspace Docs category should not be shown: /${route}`);
+for (const route of [
+  'workspace-docs/activity-log/operations/index.html',
+  'workspace-docs/methodology/practice-and-research/index.html',
+]) {
+  assert.equal(await exists(path.join(build, route)), false, `Withdrawn Workspace Docs route was generated: /${route}`);
 }
 
 assert.equal(await exists(path.join(build, 'docs/brand-colors/index.html')), false,
@@ -168,7 +165,7 @@ const november = await readFile(path.join(build, 'docs/activity-log/2026/2026-11
 assert.ok(november.includes('id=2026-11-29') || november.includes('id="2026-11-29"'), '代表日付アンカーが維持されていません');
 
 const activityIndex = await readFile(path.join(build, 'docs/activity-log/index.html'), 'utf8');
-assert.ok(activityIndex.includes('/workspace-docs/activity-log/operations'), 'Activity Log page does not expose the Workspace Manual');
+assert.ok(activityIndex.includes('https://github.com/Yuu503/atelier-yuu-workspace/blob/main/Docs/manuals/activity-log-operations.md'), 'Activity Log page does not link to the Workspace Manual source');
 const activityMonths = activityLog.monthFiles.map((file) => {
   const relative = path.relative(path.join(root, 'content', 'activity-log'), file).replaceAll(path.sep, '/');
   const [, year, month] = relative.match(/^(\d{4})\/\d{4}-(\d{2})\.md$/u) ?? [];
@@ -201,4 +198,4 @@ const actualRecentLinks = recentActivityLinksFromHtml(home);
 assert.deepEqual(actualRecentLinks, expectedRecentLinks,
   'Recent Activityの表示件数、順序、日付、月次URLまたはアンカーが正本と一致しません');
 
-console.log('カテゴリURLとページ一覧、Activity Log の旧URL・月次URL・日付アンカー、内部運用文書の非公開を確認しました。');
+console.log('Website固有route、overview redirect、Activity Logの月次URL・日付anchor、Workspace Docs非掲載、内部運用文書の非公開を確認しました。');

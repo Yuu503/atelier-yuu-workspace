@@ -1,12 +1,12 @@
 # Atelier Yuu のウェブサイト
 
 > 作成日: 2026-11-28
-> 更新日: 2026-12-07
+> 更新日: 2026-12-08
 > 作成者: Codex
 
 `https://atelier-yuu.dev/` で公開する個人サイトです。個人の考え方、方法、調査・実践、公開可能な活動を日本語中心で紹介し、自己紹介や学びの振り返りに活用します。サイトの概要は [`content/about/overview.md`](content/about/overview.md)、訪問者向けの案内は [`content/website/site-guide.md`](content/website/site-guide.md) を参照してください。
 
-Webサイト固有の公開Markdown/MDXは `content/` のカテゴリ別フォルダーに置き、各カテゴリの入口は `index.md` にします。`contact.md` は独立ページです。個人実践の共有正本はRepository root `../Docs/` に置き、選択済みのWorkflowとActivity Log ManualだけをDocusaurusから直接公開します。`docs/` はWebsite固有の設計書・実装仕様・Issue登録Procedureの保存先で、Docusaurusのページ生成対象外です。分類の判断基準と保存先は [`docs/README.md`](docs/README.md) と[Workspace Docs README](../Docs/README.md)、allowlistとrouteは[公開・CI設計](../Docs/design/website-publication-and-ci-design.md)を参照してください。allowlistは秘密情報の境界ではありません。
+Webサイト固有の公開Markdown/MDXは `content/` のカテゴリ別フォルダーに置き、各カテゴリの入口は `index.md` にします。`contact.md` は独立ページです。個人実践の共有正本はRepository root `../Docs/` に置き、Websiteからは直接掲載しません。`docs/` はWebsite固有の設計書・実装仕様・Issue登録Procedureの保存先で、Docusaurusのページ生成対象外です。分類の判断基準と保存先は [`docs/README.md`](docs/README.md) と[Workspace Docs README](../Docs/README.md)、Website固有の公開・CI設計と直接掲載撤回の経緯は[公開・CI設計](../Docs/design/website-publication-and-ci-design.md)を参照してください。
 
 ## 必要な環境
 
@@ -43,7 +43,7 @@ npm run build
 - `AI-INDEX.md`: AI向けコンテンツ索引
 - `content/methodology/task-management.md`, `content/research/task-management-validation.md`: タスク管理の考え方と技術検証
 - `content/methodology/case-studies/`: 方法論の実践事例。Activity Log 自動運用の紹介と、カテゴリ内のページ一覧を掲載します。
-- `../Docs/workflows/personal-practice-and-research-publication.md`, `../Docs/manuals/activity-log-operations.md`: それぞれ `/workspace-docs/methodology/practice-and-research`、`/workspace-docs/activity-log/operations` で直接表示する個人Workspace Docs正本です。`/docs/...` の旧URLも転送ページで維持します。
+- `../Docs/workflows/personal-practice-and-research-publication.md`, `../Docs/manuals/activity-log-operations.md`: 個人Workspace Docsの編集正本です。Website概要から必要な読者向けにGitHub上の正本へ案内します。
 - `content/activity-log/YYYY/YYYY-MM.md`: Activity Logの月次正本。個人の技術的な活動を選別し、記録規約に従って記載します。
 - `scripts/activity-log-data.mjs`, `scripts/prepare-activity-log.mjs`: 月次Markdownの読み込み・検証とトップページ用データの生成。
 - `.github/ISSUE_TEMPLATE/activity-log.yml`: Activity Log更新依頼のフォームと入力契約の正本。フォームの既定 Type `Operation` とAIの必須登録条件は異なります。API/CLIでTypeを設定できない場合も省略して実際に登録し、登録後にタイトル・本文・必須ラベルを再取得確認します。AIの登録条件・手順は [`docs/procedures/activity-log-issue-registration.md`](docs/procedures/activity-log-issue-registration.md) を参照してください。
