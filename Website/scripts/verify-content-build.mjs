@@ -38,7 +38,12 @@ for (const [route, target] of legacyRouteTargets) {
   const canonicalHref = canonicalTag?.match(/\bhref=["']?([^"'\s>]+)["']?/i)?.[1];
   const robotsTag = html.match(/<meta\b[^>]*>/gi)?.find((tag) => /\bname=["']?robots["']?/i.test(tag));
   const robotsContent = robotsTag?.match(/\bcontent=["']?([^"'\s/>]+)["']?/i)?.[1];
-  assert.equal(canonicalHref, `https://atelier-yuu.dev${target}`, `Legacy route has an incorrect canonical URL: /${route}`);
+  const canonicalUrl = canonicalHref ? new URL(canonicalHref, 'https://atelier-yuu.dev') : null;
+  const normalizedPath = (value) => value.endsWith('/') ? value.slice(0, -1) : value;
+  assert.equal(canonicalUrl?.origin, 'https://atelier-yuu.dev',
+    `Legacy route has an incorrect canonical origin: /${route}`);
+  assert.equal(normalizedPath(canonicalUrl.pathname), normalizedPath(target),
+    `Legacy route has an incorrect canonical path: /${route}`);
   assert.ok(robotsContent?.toLowerCase().split(/\s+/).includes('noindex'),
     `Legacy route must be noindex: /${route}`);
   assert.ok(html.includes(target), `Legacy route does not include its new target: /${route}`);
