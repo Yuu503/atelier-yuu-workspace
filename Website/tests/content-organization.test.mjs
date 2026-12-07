@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const exists = async (path) => access(new URL(path, root)).then(() => true, () => false);
-const read = async (path) => (await readFile(new URL(path, root), 'utf8')).replaceAll('\n', '\n');
+const read = async (path) => (await readFile(new URL(path, root), 'utf8')).replaceAll('\r\n', '\n');
 
 test('Docusaurus publishes Website content only and keeps the /docs route', async () => {
   const config = await read('docusaurus.config.ts');
