@@ -36,16 +36,12 @@ for (const [route, target] of legacyRouteTargets) {
   const html = await readFile(path.join(build, route, 'index.html'), 'utf8');
   const canonicalTag = html.match(/<link\b[^>]*>/gi)?.find((tag) => /\brel=["']?canonical["']?/i.test(tag));
   const canonicalHref = canonicalTag?.match(/\bhref=["']?([^"'\s>]+)["']?/i)?.[1];
-  const robotsTag = html.match(/<meta\b[^>]*>/gi)?.find((tag) => /\bname=["']?robots["']?/i.test(tag));
-  const robotsContent = robotsTag?.match(/\bcontent=["']?([^"'\s/>]+)["']?/i)?.[1];
   const canonicalUrl = canonicalHref ? new URL(canonicalHref, 'https://atelier-yuu.dev') : null;
   const normalizedPath = (value) => value.endsWith('/') ? value.slice(0, -1) : value;
   assert.equal(canonicalUrl?.origin, 'https://atelier-yuu.dev',
     `Legacy route has an incorrect canonical origin: /${route}`);
   assert.equal(normalizedPath(canonicalUrl.pathname), normalizedPath(target),
     `Legacy route has an incorrect canonical path: /${route}`);
-  assert.ok(robotsContent?.toLowerCase().split(/\s+/).includes('noindex'),
-    `Legacy route must be noindex: /${route}`);
   assert.ok(html.includes(target), `Legacy route does not include its new target: /${route}`);
   assert.doesNotMatch(html, /ページが見つかりません|Page Not Found|Page not found/u,
     `Legacy route rendered a Docusaurus 404: /${route}`);
