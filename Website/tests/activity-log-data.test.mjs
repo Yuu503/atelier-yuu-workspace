@@ -15,6 +15,14 @@ function monthContent(year, month, day = 1) {
   return `---\ntitle: ${year}年${Number(month)}月\n---\n\n<div className="activityLogMonth">\n\n## ${Number(month)}月${day}日 {/* #${year}-${month}-${String(day).padStart(2, '0')} */}\n- fixture activity\n\n</div>\n`;
 }
 
+test('情報源見出しの前後に空白がある場合は不正形式とする', async (t) => {
+  const directory = await createFixture(t);
+  await mkdir(path.join(directory, '2026'));
+  const content = ['---', 'title: 2026年11月', '---', '', '<div className="activityLogMonth">', '', '## 11月29日 {/* #2026-11-29 */}', '', '### ChatGPT ', '', '- ChatGPTの記録。', '', '</div>', ''].join('\n');
+  await writeFile(path.join(directory, '2026', '2026-11.md'), content);
+  const result = await loadActivityLog({directory});
+  assert.ok(result.errors.some((error) => error.includes('情報源見出しが不正または重複')));
+});
 test('month discovery supports added months and a new year while excluding index and category metadata', async (t) => {
   const directory = await createFixture(t);
   await writeFile(path.join(directory, 'index.md'), '# Activity Log index\n');

@@ -20,7 +20,7 @@ const {titlePrefix, issueType: requiredIssueType, labels: requiredLabels, headin
 const optionalLegacyHeadings = Object.freeze(['情報源']);
 
 function validSource(value) {
-  return typeof value === 'string' && value.length <= 40
+  return typeof value === 'string' && value.length <= 40 && value === value.trim()
     && /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(value);
 }
 
@@ -140,7 +140,8 @@ export function validateActivityLogIssueInput(issue) {
   }
   if (targetDate !== titleDate) return result('rejected', 'syntax', 'TITLE_BODY_DATE_MISMATCH', 'タイトルと本文の日付が一致しません');
 
-  const source = values['情報源'] ?? activityLogIssueContract.defaultSource;
+  const sourceSection = body.match(/^### 情報源\n([^\n]*)$/m);
+  const source = sourceSection?.[1] ?? activityLogIssueContract.defaultSource;
   if (!validSource(source)) return result('rejected', 'syntax', 'INVALID_SOURCE', '情報源は40文字以内の文字・数字・空白・ピリオド・ハイフン・アンダースコアで指定してください');
 
   const taskKind = values['依頼種別'];
