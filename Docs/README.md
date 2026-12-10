@@ -1,3 +1,7 @@
+## Workflow
+
+- [main branch change workflow](workflows/main-branch-change-workflow.md): mainへの直接pushとPRの判断、監査記録
+
 # Atelier Yuu 個人Docs
 
 > 作成日: 2026-12-06 JST  
