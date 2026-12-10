@@ -1,7 +1,7 @@
 # Activity Log Task Handler
 
 > 作成日: 2026-11-30
-> 更新日: 2026-12-10
+> 更新日: 2026-12-11
 > 作成者: Codex
 
 この文書は [Activity Log Issue Validator](./activity-log-issue-validator.md) が返す構造化タスクを、月次 Markdown の正本へ反映する決定的な Handler の契約を定めます。Handler は GitHub API、Issue 投稿・更新、Issue クローズ、Actions の起動を行いません。
@@ -51,5 +51,5 @@ GitHub Actions はリポジトリ単位の `concurrency` を設定し、同じ�
 
 PR 作成後は、その head SHA の必須 `build` 成功を待ち、Issue と月次正本を再取得して認可・公開用内容を再検証します。Issue または PR の内容が当初のタスクと変わっていれば自動マージを有効にせず停止します。
 
-必須 build 後は PR を再取得し、PR が open のまま build 済み head SHA と一致し、base が対象時点の `main` であることを確認します。Validator の `monthRecord.status` は月次ファイルの取得・不存在確認状態、`monthRecord.dateExists` は対象日見出しの有無、`monthRecord.sourceExists` はその配下に対象情報源の活動があるかを示します。
+必須 build 後は PR を再取得し、PR が open のまま build 済み head SHA と一致し、base が対象時点の `main` であることを確認します。既存 PR の対象日を検証するときは、対象情報源の活動行だけを Issue と照合し、同じ日付の別情報源の活動行と空行はそのまま許容します。情報源見出しのない旧形式の活動行は ChatGPT として扱います。Validator の `monthRecord.status` は月次ファイルの取得・不存在確認状態、`monthRecord.dateExists` は対象日見出しの有無、`monthRecord.sourceExists` はその配下に対象情報源の活動があるかを示します。
 
