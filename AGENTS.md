@@ -21,3 +21,7 @@ Atelier Yuuの個人活動に限る補足です。Ateliers Workspaceが定める
 - Website Activity Logの更新は[更新Procedure](Docs/procedures/website-activity-log-update-procedure.md)を入口に、[公開記録Manual](Docs/manuals/activity-log-operations.md)、[Website固有の登録Procedure](Website/docs/procedures/activity-log-issue-registration.md)、リンク先のIssue Formを確認します。Websiteの実装・公開条件は[Website AGENTS.md](Website/AGENTS.md)にも従います。
 
 個人固有の契約・接続・秘密値を共有Docsや組織規約に記載しません。
+
+## mainへの変更経路
+
+変更ファイルと認証主体に基づく直接push / PRの判断は[Main Branch Change Workflow](Docs/workflows/main-branch-change-workflow.md)に従います。認証主体`Yuu503`のみ、一般文書だけをmainへ直接commit・pushできます。その他の認証主体は文書編集でもPR必須です。Docusaurus、実行コード、GitHub Actions、Workflow、混在変更は認証主体を問わずPR必須です。強制pushとmain削除は禁止です。
