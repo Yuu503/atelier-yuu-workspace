@@ -69,6 +69,8 @@ test('情報源を安全に検証し、旧IssueはChatGPTへ移行互換する',
   assert.equal(claude.task.source, 'Claude');
   const unsafe = validateActivityLogIssueInput(cloneIssue({body: formEquivalentIssueFixture.body.replace('ChatGPT', '../Claude')}));
   assert.equal(unsafe.reason.code, 'INVALID_SOURCE');
+  const padded = validateActivityLogIssueInput(cloneIssue({body: formEquivalentIssueFixture.body.replace('ChatGPT', 'ChatGPT ')}));
+  assert.equal(padded.reason.code, 'INVALID_SOURCE');
   const legacyBody = formEquivalentIssueFixture.body.replace('### 情報源\nChatGPT\n\n', '');
   const legacy = validateActivityLogIssueInput(cloneIssue({body: legacyBody}));
   assert.equal(legacy.status, 'parsed');

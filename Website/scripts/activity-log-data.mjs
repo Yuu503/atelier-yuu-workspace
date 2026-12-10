@@ -45,7 +45,8 @@ function parseMonth(file, content, errors, directory) {
   const records = [];
   let current;
   const sourcePattern = /^### ([^\n]+)$/u;
-  const validSource = (source) => source.length <= 40 && /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(source);
+  const validSource = (source) => source.length <= 40 && source === source.trim()
+    && /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(source);
   let monthWrapperStarted = false;
   let monthWrapperEnded = false;
   const finishRecord = () => {

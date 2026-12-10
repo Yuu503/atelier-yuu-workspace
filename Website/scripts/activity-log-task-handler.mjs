@@ -24,7 +24,7 @@ function validateTask(task) {
     return 'TARGET_DATE_INVALID';
   }
   if (!['新規追加', '既存日の訂正'].includes(task.taskKind)
-    || typeof task.source !== 'string' || task.source.length > 40
+    || typeof task.source !== 'string' || task.source.length > 40 || task.source !== task.source.trim()
     || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(task.source)
     || task.collectionResult !== '活動あり'
     || !Number.isInteger(task.issueNumber) || task.issueNumber < 1
@@ -92,7 +92,7 @@ function parseMonth(content, year, month) {
       if (sourceHeading) {
         sawSourceHeading = true;
         const name = sourceHeading[1];
-        if (name.length > 40 || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(name) || sourceNames.has(name)) return null;
+        if (name.length > 40 || name !== name.trim() || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(name) || sourceNames.has(name)) return null;
         current = {name, entries: []};
         sourceNames.add(name);
         sourceRecords.push(current);
