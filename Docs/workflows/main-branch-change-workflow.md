@@ -1,8 +1,30 @@
 # Main Branch Change Workflow
 
 > 作成日: 2026-12-10 JST  
-> 更新日: 2026-12-11 JST  
+> 更新日: 2026-12-11 JST
 > 作成者: Codex
+
+## Workflow図
+
+### main変更経路の選択
+
+```mermaid
+flowchart TD
+  A["mainへの変更案を受け取る"] --> B["GitHubの認証主体と変更ファイルを確認"]
+  B --> C{"変更は一般文書だけか"}
+  C -->|はい| D{"認証主体はYuu503か"}
+  D -->|はい| E["一般文書はmainへ直接push可能"]
+  D -->|いいえ| F["PRを作成"]
+  C -->|いいえ| F
+  F --> G["Website test・build・route smoke testを実行"]
+  G --> H{"PR確認が成功したか"}
+  H -->|いいえ| I["失敗を解消し再確認、または判断点を引き渡す"]
+  I --> G
+  H -->|はい| J["PR経由でmerge"]
+  E --> K["main push後の既存deploy条件を確認"]
+  J --> K
+  K --> L["実施・検証結果を記録"]
+```
 
 ## 適用する変更経路
 
