@@ -19,6 +19,14 @@ body:
       placeholder: "2026-11-29"
     validations:
       required: true
+  - type: input
+    id: source
+    attributes:
+      label: 情報源
+      description: この記録を作成するAI・エージェント名を入力してください。既存の情報源と同じ日でも、別の情報源として登録できます。
+      placeholder: ChatGPT
+    validations:
+      required: true
   - type: dropdown
     id: task_kind
     attributes:

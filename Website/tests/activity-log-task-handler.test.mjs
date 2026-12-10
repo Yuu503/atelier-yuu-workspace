@@ -15,6 +15,9 @@ const issue = Object.freeze({
   body: `### 対象日（JST）
 2026-11-29（JST）
 
+### 情報源
+ChatGPT
+
 ### 依頼種別
 新規追加
 
@@ -39,15 +42,15 @@ async function setup(t) {
   return {rootDir, monthPath: path.join(rootDir, 'content', 'activity-log', '2026', '2026-11.md')};
 }
 
-function validated(taskIssue = issue, monthExists = false, overrides = {}) {
+function validated(taskIssue = issue, monthExists = false, sourceExists = monthExists, overrides = {}) {
   return validateActivityLogIssue({...taskIssue, ...overrides}, {
     allowedAuthorLogins: ['Yuu503'],
-    state: {issuesComplete: true, issues: [], monthRecord: monthExists ? {status: 'present', dateExists: true} : {status: 'absent', dateExists: false}},
+    state: {issuesComplete: true, issues: [], monthRecord: monthExists ? {status: 'present', dateExists: true, sourceExists} : {status: 'absent', dateExists: false, sourceExists: false}},
   });
 }
 
-function revalidator(taskIssue, monthExists = false) {
-  return async () => validated(taskIssue, monthExists);
+function revalidator(taskIssue, monthExists = false, sourceExists = monthExists) {
+  return async () => validated(taskIssue, monthExists, sourceExists);
 }
 
 function month(entries = []) {
@@ -94,12 +97,27 @@ test('同一タスクの再実行は unchanged で、ファイルを変更しな
   assert.equal(await readFile(monthPath, 'utf8'), before);
 });
 
-test('同日で異なる内容の新規追加は拒否する', async (t) => {
+test('同日で同じ情報源の異なる内容は拒否する', async (t) => {
   const {rootDir, monthPath} = await setup(t);
   await writeFile(monthPath, month([`## 11月29日 {/* #2026-11-29 */}\n\n- 別内容。` ]));
   const result = await applyActivityLogTask(validated().task, {rootDir, revalidate: revalidator(issue, false)});
   assert.equal(result.status, 'rejected');
-  assert.equal(result.reason.code, 'DATE_ALREADY_RECORDED');
+  assert.equal(result.reason.code, 'SOURCE_ALREADY_RECORDED');
+});
+
+test('同じ日でも別の情報源は同じ日付見出しの下へ追加できる', async (t) => {
+  const {rootDir, monthPath} = await setup(t);
+  await writeFile(monthPath, month([`## 11月29日 {/* #2026-11-29 */}\n\n### ChatGPT\n\n- ChatGPTの活動記録。`]));
+  const claudeIssue = {
+    ...issue,
+    number: 910,
+    body: issue.body.replace('ChatGPT', 'Claude').replace('Task Handler の入力契約を実装。', '別情報源から同日の活動を記録。'),
+  };
+  const task = validated(claudeIssue, true, false).task;
+  const result = await applyActivityLogTask(task, {rootDir, revalidate: revalidator(claudeIssue, true, false)});
+  const updated = await readFile(monthPath, 'utf8');
+  assert.equal(result.status, 'updated');
+  assert.match(updated, /### ChatGPT[\s\S]*### Claude[\s\S]*別情報源から同日の活動を記録。/);
 });
 
 test('訂正根拠の基準がないため異なる既存内容への訂正は停止する', async (t) => {

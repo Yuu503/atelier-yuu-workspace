@@ -4,6 +4,7 @@ export const activityLogIssueContract = Object.freeze({
   labels: Object.freeze(['activity-log', 'automated']),
   headings: Object.freeze([
     '対象日（JST）',
+    '情報源',
     '依頼種別',
     '情報収集結果',
     '公開用活動記録',
@@ -13,8 +14,15 @@ export const activityLogIssueContract = Object.freeze({
   taskKinds: Object.freeze(['新規追加', '既存日の訂正']),
   collectionResults: Object.freeze(['活動あり']),
   publicConfirmation: '個人として公開可能と確認済み',
+  defaultSource: 'ChatGPT',
 });
 const {titlePrefix, issueType: requiredIssueType, labels: requiredLabels, headings} = activityLogIssueContract;
+const optionalLegacyHeadings = Object.freeze(['情報源']);
+
+function validSource(value) {
+  return typeof value === 'string' && value.length <= 40
+    && /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(value);
+}
 
 function result(status, stage, code, message) {
   return {status, stage, reason: {code, message}};
@@ -49,7 +57,7 @@ function parseSections(body) {
     const match = line.match(/^### ([^\n]+)$/);
     if (match) {
       const heading = match[1];
-      if (headings.includes(heading)) {
+      if (headings.includes(heading) || optionalLegacyHeadings.includes(heading)) {
         if (sections.has(heading)) return {error: 'DUPLICATE_HEADING'};
         sections.set(heading, []);
         current = heading;
@@ -61,9 +69,9 @@ function parseSections(body) {
     if (current) sections.get(current).push(line);
   }
 
-  const missing = headings.filter((heading) => !sections.has(heading));
+  const missing = headings.filter((heading) => !optionalLegacyHeadings.includes(heading) && !sections.has(heading));
   if (missing.length) return {error: 'MISSING_HEADING', missing};
-  const positions = headings.map((heading) => body.indexOf(`### ${heading}\n`));
+  const positions = headings.filter((heading) => sections.has(heading)).map((heading) => body.indexOf(`### ${heading}\n`));
   if (positions.some((position, index) => index > 0 && position <= positions[index - 1])) {
     return {error: 'HEADING_ORDER'};
   }
@@ -132,6 +140,9 @@ export function validateActivityLogIssueInput(issue) {
   }
   if (targetDate !== titleDate) return result('rejected', 'syntax', 'TITLE_BODY_DATE_MISMATCH', 'タイトルと本文の日付が一致しません');
 
+  const source = values['情報源'] ?? activityLogIssueContract.defaultSource;
+  if (!validSource(source)) return result('rejected', 'syntax', 'INVALID_SOURCE', '情報源は40文字以内の文字・数字・空白・ピリオド・ハイフン・アンダースコアで指定してください');
+
   const taskKind = values['依頼種別'];
   if (!activityLogIssueContract.taskKinds.includes(taskKind)) {
     return result('rejected', 'syntax', 'INVALID_TASK_KIND', '依頼種別が許容値ではありません');
@@ -153,7 +164,7 @@ export function validateActivityLogIssueInput(issue) {
     return result('rejected', 'syntax', 'PUBLIC_CONFIRMATION_MISSING', '公開可否の確認チェックがありません');
   }
 
-  return {status: 'parsed', task: {targetDate, taskKind, collectionResult, activityEntries: activityEntries.map((line) => line.slice(2).trim()), sources: sources.map((line) => line.slice(2).trim())}};
+  return {status: 'parsed', task: {targetDate, source, taskKind, collectionResult, activityEntries: activityEntries.map((line) => line.slice(2).trim()), sources: sources.map((line) => line.slice(2).trim())}};
 }
 
 function isActivityRequest(issue) {
@@ -172,28 +183,37 @@ function hasActivityRequestDate(issue, targetDate) {
   return bodyDate !== undefined && normalizeBodyDate(bodyDate) === targetDate;
 }
 
+function activityRequestSource(issue) {
+  const body = normalizeBody(issue?.body);
+  if (body === null) return activityLogIssueContract.defaultSource;
+  const match = body.match(/^### 情報源\n([^\n]*)$/m);
+  if (!match) return activityLogIssueContract.defaultSource;
+  return validSource(match[1]) ? match[1] : null;
+}
+
 export function validateActivityLogIssueState(task, state) {
   if (!state || state.issuesComplete !== true || !Array.isArray(state.issues)) {
     return result('unavailable', 'state', 'ISSUE_LIST_INCOMPLETE', 'open・closed を含む Issue 一覧を完全に確認できません');
   }
   const monthRecord = state.monthRecord;
   const monthStateValid = monthRecord?.status === 'absent'
-    ? monthRecord.dateExists === false
-    : monthRecord?.status === 'present' && typeof monthRecord.dateExists === 'boolean';
+    ? monthRecord.dateExists === false && monthRecord.sourceExists === false
+    : monthRecord?.status === 'present' && typeof monthRecord.dateExists === 'boolean'
+      && typeof monthRecord.sourceExists === 'boolean';
   if (!monthStateValid) return result('unavailable', 'state', 'MONTH_RECORD_UNAVAILABLE', '対象月の有無または内容を信頼できる状態で確認できません');
 
   const duplicates = state.issues.filter((issue) => issue?.number !== state.currentIssueNumber
     && isActivityRequest(issue)
-    && hasActivityRequestDate(issue, task.targetDate));
+    && hasActivityRequestDate(issue, task.targetDate)
+    && (activityRequestSource(issue) === null || activityRequestSource(issue) === task.source));
   if (duplicates.length) {
-    return {...result('rejected', 'state', 'DUPLICATE_ISSUE', '同じ対象日の Activity Log 更新依頼が既に存在します'), duplicates: duplicates.map(({number, state: issueState}) => ({number, state: issueState}))};
+    return {...result('rejected', 'state', 'DUPLICATE_ISSUE', '同じ日付・情報源の Activity Log 更新依頼が既に存在します'), duplicates: duplicates.map(({number, state: issueState}) => ({number, state: issueState}))};
   }
 
-  const dateExists = monthRecord.status === 'present' && monthRecord.dateExists;
-  if (task.taskKind === '新規追加' && dateExists) {
-    return result('rejected', 'state', 'DATE_ALREADY_RECORDED', '対象日の記録が既に存在するため新規追加できません');
+  if (task.taskKind === '新規追加' && monthRecord.sourceExists) {
+    return result('rejected', 'state', 'SOURCE_ALREADY_RECORDED', '対象日の同じ情報源の記録が既に存在するため新規追加できません');
   }
-  if (task.taskKind === '既存日の訂正' && !dateExists) {
+  if (task.taskKind === '既存日の訂正' && !monthRecord.sourceExists) {
     return result('rejected', 'state', 'CORRECTION_TARGET_MISSING', '訂正対象となる日次記録が存在しません');
   }
   return {status: 'state_valid', task};

@@ -1,14 +1,14 @@
 # Activity Log Task Handler
 
 > 作成日: 2026-11-30
-> 更新日: 2026-12-02
+> 更新日: 2026-12-10
 > 作成者: Codex
 
 この文書は [Activity Log Issue Validator](./activity-log-issue-validator.md) が返す構造化タスクを、月次 Markdown の正本へ反映する決定的な Handler の契約を定めます。Handler は GitHub API、Issue 投稿・更新、Issue クローズ、Actions の起動を行いません。
 
 ## 入力と実行前提
 
-`scripts/activity-log-task-handler.mjs` の `applyActivityLogTask(task, {rootDir, revalidate})` を使います。`task` は Validator の `valid` 結果に含まれる構造化タスクです。Handler は日付、依頼種別、活動行、投稿者、必須ラベルを再確認しますが、このオブジェクト自体の出所を暗号学的に証明するものではありません。
+`scripts/activity-log-task-handler.mjs` の `applyActivityLogTask(task, {rootDir, revalidate})` を使います。`task` は Validator の `valid` 結果に含まれる構造化タスクです。Handler は日付、情報源、依頼種別、活動行、投稿者、必須ラベルを再確認しますが、このオブジェクト自体の出所を暗号学的に証明するものではありません。
 
 呼び出し元は `revalidate` を必ず渡します。Handler は月単位の排他ロックを取得した後と、書込直前にこの関数を呼び、最新の信頼済み GitHub Issue、Type・ラベル・許可投稿者、open・closed を含むIssue一覧、月次記録状態を取得して現行 Validator を再実行します。再検証結果が `valid` でない、またはタスクの内容が入力と異なる場合は書き込みません。GitHub 取得とローカル書込の間には分散トランザクションがないため、呼び出し元は外部状態取得エラーを隠さず返してください。
 
@@ -21,7 +21,7 @@
 | 状態 | 意味 |
 | --- | --- |
 | `updated` | 月次ファイルを原子的に更新または新規作成した |
-| `unchanged` | 同じ日付・同じ活動行が既に存在し、変更不要だった |
+| `unchanged` | 同じ日付・同じ情報源・同じ活動行が既に存在し、変更不要だった |
 | `rejected` | 入力不正、重複、依頼種別との矛盾、訂正基準未定義などで実行を拒否した |
 | `unavailable` | ロック中、再検証不一致、対象状態の競合など安全な判定をできなかった |
 | `failed` | 読み書きなどの処理に失敗した |
@@ -31,10 +31,10 @@
 ## 月次 Markdown の扱い
 
 - パスは検証済み対象日から `content/activity-log/YYYY/YYYY-MM.md` として決め、任意の Issue 値をパスに結合しません。
-- 既存月へ追加する場合は、ファイル全体の front matter、表示用囲み、月・日・アンカー、日付降順、箇条書きを検証します。形が壊れている場合は停止します。
+- 既存月へ追加する場合は、ファイル全体の front matter、表示用囲み、月・日・アンカー、日付降順、日付内の情報源見出し重複、箇条書きを検証します。旧形式で情報源見出しがない日付はChatGPTの記録として読みます。形が壊れている場合は停止します。
 - 月次ファイルがまだない場合は、新規追加に限り、規約どおりの月次ファイルを作れます。年フォルダーが存在しない新規年では、`content/activity-log/YYYY/_category_.json` を既存年と同じ形式（年ラベル、年順の位置、折りたたみ設定）で生成してから月次ファイルを追加します。既存の `content/activity-log/` 自体がない場合、年パスがファイルやシンボリックリンクの場合、訂正対象の年・月がない場合は停止します。
 - 新しい日付は降順の位置へ挿入し、他の日付の既存文字列・書式を再生成しません。他の月に同じ日付があれば停止します。
-- 同じ日付・同じ本文の再実行は `unchanged` です。Validator が新規追加を `DATE_ALREADY_RECORDED` として拒否した場合も、Handler は最新Issue検証が他の理由で成功しない限り続行せず、月次ファイルの当該日が活動行まで完全一致した場合だけ冪等な `unchanged` とします。同じ日付への新規追加で内容が違う場合は停止します。
+- 同じ日付・同じ情報源・同じ本文の再実行は `unchanged` です。Validator が新規追加を `SOURCE_ALREADY_RECORDED` として拒否した場合も、月次ファイルの該当情報源の活動行が完全一致する場合だけ冪等な `unchanged` とします。同じ日付でも別情報源なら同じ日付見出しの下へ追加できます。異なる情報源間の内容重複は許容します。
 - 既存日の訂正は、同一内容なら `unchanged` とします。異なる内容への置換は `CORRECTION_POLICY_UNDEFINED` で停止します。現行 Issue Form に訂正の根拠項目がなく、何を根拠にどの差分を許可するか未定義のためです。機械実行可能な訂正を許可するには、登録仕様・フォーム・Validatorに訂正根拠と判定規則を先に追加してください。
 
 ## 排他、競合、原子的書込
@@ -51,5 +51,5 @@ GitHub Actions はリポジトリ単位の `concurrency` を設定し、同じ�
 
 PR 作成後は、その head SHA の必須 `build` 成功を待ち、Issue と月次正本を再取得して認可・公開用内容を再検証します。Issue または PR の内容が当初のタスクと変わっていれば自動マージを有効にせず停止します。
 
-必須 build 後は PR を再取得し、PR が open のまま build 済み head SHA と一致し、base が対象時点の `main` であることを確認します。Validator の `monthRecord.status` は月次ファイルの取得・不存在確認状態、`monthRecord.dateExists` は取得できた月次ファイル内の対象日見出しの有無を示します。
+必須 build 後は PR を再取得し、PR が open のまま build 済み head SHA と一致し、base が対象時点の `main` であることを確認します。Validator の `monthRecord.status` は月次ファイルの取得・不存在確認状態、`monthRecord.dateExists` は対象日見出しの有無、`monthRecord.sourceExists` はその配下に対象情報源の活動があるかを示します。
 

@@ -48,3 +48,14 @@ test('month discovery reports unexpected paths and does not count them as source
   assert.ok(normalizedErrors.some((error) => error.includes('2026/notes.md')));
   assert.ok(normalizedErrors.some((error) => error.includes('2026/nested')));
 });
+
+test('日付内の情報源見出しを検証し、各情報源の活動を同じ日付に保つ', async (t) => {
+  const directory = await createFixture(t);
+  await mkdir(path.join(directory, '2026'));
+  await writeFile(path.join(directory, '2026', '2026-11.md'), `---\ntitle: 2026年11月\n---\n\n<div className="activityLogMonth">\n\n## 11月29日 {/* #2026-11-29 */}\n\n### ChatGPT\n\n- ChatGPTの記録。\n\n### Claude\n\n- Claudeの記録。\n\n</div>\n`);
+  const result = await loadActivityLog({directory});
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.records.length, 1);
+  assert.deepEqual(result.records[0].sources.map(({name}) => name), ['ChatGPT', 'Claude']);
+  assert.deepEqual(result.records[0].notes, ['ChatGPTの記録。', 'Claudeの記録。']);
+});

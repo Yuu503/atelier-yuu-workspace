@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {assertMonthContentMatchesTask, htmlToVisibleText, isExpectedYearCategory, toVisibleActivityText} from '../scripts/activity-log-task-automation.mjs';
-import {monthRecordContainsDate} from '../scripts/activity-log-month-state.mjs';
+import {monthRecordContainsDate, monthRecordContainsSource} from '../scripts/activity-log-month-state.mjs';
 
 const task = {
   targetDate: '2026-11-29',
@@ -61,6 +61,12 @@ test('月次ファイルの存在と対象日レコードの存在を区別す�
   assert.equal(monthRecordContainsDate(content, '../2026-11'), false);
 });
 
+test('月次状態は対象日と情報源の存在を別々に判定する', () => {
+  const content = '## 11月19日 {/* #2026-11-19 */}\n\n### ChatGPT\n\n- 記録済み。\n';
+  assert.equal(monthRecordContainsSource(content, '2026-11-19', 'ChatGPT'), true);
+  assert.equal(monthRecordContainsSource(content, '2026-11-19', 'Claude'), false);
+});
+
 test('新規年のカテゴリ設定は既存形式と完全一致する場合だけ受け入れる', () => {
   const expected = JSON.stringify({label: '2027年', position: -2027, collapsible: true, collapsed: false});
   assert.equal(isExpectedYearCategory(expected, '2027'), true);
@@ -72,13 +78,13 @@ test('新規年のカテゴリ設定は既存形式と完全一致する場合�
 
 test('月次状態取得は同じ固定 revision を使い、親一覧の不完全・切り詰めを不存在としない', async () => {
   const source = await readFile(new URL('../scripts/activity-log-task-automation.mjs', import.meta.url), 'utf8');
-  assert.match(source, /getMonthRecord\(date, revision\)/u);
+  assert.match(source, /getMonthRecord\(date, revision, source = 'ChatGPT'\)/u);
   assert.match(source, /const repositoryFilePath = repositoryPath\(filePath\)/u);
   assert.match(source, /contents\/\$\{repositoryFilePath\}\?ref=\$\{revision\}/u);
   assert.match(source, /const repositoryDirectoryPath = repositoryPath\(directoryPath\)/u);
   assert.match(source, /contents\/\$\{repositoryDirectoryPath\}\?ref=\$\{revision\}/u);
   assert.match(source, /hasNextPage \|\| entries\.length >= 1000/u);
   assert.match(source, /entry\.path !== `\$\{repositoryDirectoryPath\}\/\$\{entry\.name\}`/u);
-  assert.match(source, /resolveActivityLogMonth\(date, \{readFile, listDirectory\}\)/u);
+  assert.match(source, /resolveActivityLogMonth\(date, \{readFile, listDirectory\}, source\)/u);
 });
 

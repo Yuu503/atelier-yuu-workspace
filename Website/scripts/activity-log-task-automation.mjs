@@ -85,7 +85,7 @@ function repositoryPath(filePath) {
   return `Website/${filePath}`;
 }
 
-async function getMonthRecord(date, revision) {
+async function getMonthRecord(date, revision, source = 'ChatGPT') {
   const apiHeaders = {Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28'};
   const readFile = async (filePath) => {
     const repositoryFilePath = repositoryPath(filePath);
@@ -110,7 +110,7 @@ async function getMonthRecord(date, revision) {
     }
     return {status: 'complete', entries};
   };
-  return resolveActivityLogMonth(date, {readFile, listDirectory});
+  return resolveActivityLogMonth(date, {readFile, listDirectory}, source);
 }
 
 async function validateLatest(number, expectedHead) {
@@ -123,14 +123,16 @@ async function validateLatest(number, expectedHead) {
   const targetDate = typeof issue.title === 'string' && issue.title.startsWith(issuePrefix)
     ? issue.title.slice(issuePrefix.length)
     : '';
+  const parsedInput = validateActivityLogIssueInput(issue);
+  const source = parsedInput.status === 'parsed' ? parsedInput.task.source : 'ChatGPT';
   if (/^\d{4}-\d{2}-\d{2}$/u.test(targetDate)) {
-    monthRecord = await getMonthRecord(targetDate, head);
+    monthRecord = await getMonthRecord(targetDate, head, source);
   } else {
-    monthRecord = {status: 'unavailable', reason: 'INVALID_TARGET_DATE', yearExists: null, dateExists: false};
+    monthRecord = {status: 'unavailable', reason: 'INVALID_TARGET_DATE', yearExists: null, dateExists: false, sourceExists: false};
   }
   const validation = validateActivityLogIssue({...issue, type: issueType}, {
     allowedAuthorLogins: ['Yuu503'],
-    state: {issuesComplete: true, issues, monthRecord: {status: monthRecord.status, dateExists: monthRecord.dateExists}},
+    state: {issuesComplete: true, issues, monthRecord: {status: monthRecord.status, dateExists: monthRecord.dateExists, sourceExists: monthRecord.sourceExists}},
   });
   return {issue, trustedIssue: {...issue, type: issueType}, validation, monthRecord};
 }
@@ -202,8 +204,12 @@ export function assertMonthContentMatchesTask(content, task) {
   const start = lines.indexOf(heading);
   if (start < 0) stop('unavailable', 'EXISTING_PR_TARGET_MISSING', '既存 PR に対象日の見出しがありません');
   const entries = [];
+  const targetSource = task.source ?? 'ChatGPT';
+  let currentSource = 'ChatGPT';
   for (let index = start + 1; index < lines.length && !lines[index].startsWith('## ') && lines[index] !== '</div>'; index += 1) {
-    if (lines[index].startsWith('- ')) entries.push(lines[index].slice(2));
+    const sourceHeading = lines[index].match(/^### (.+)$/u);
+    if (sourceHeading) currentSource = sourceHeading[1];
+    else if (lines[index].startsWith('- ') && currentSource === targetSource) entries.push(lines[index].slice(2));
     else if (lines[index].trim()) stop('unavailable', 'EXISTING_PR_TARGET_INVALID', '既存 PR の対象日の記録形式が想定外です');
   }
   if (JSON.stringify(entries) !== JSON.stringify(task.activityEntries)) stop('unavailable', 'EXISTING_PR_CONTENT_MISMATCH', '既存 PR の活動記録が最新 Issue と一致しません');
@@ -331,6 +337,7 @@ async function waitForRequiredBuild(headSha) {
 
 function sameActivityTask(left, right) {
   return left.targetDate === right.targetDate
+    && left.source === right.source
     && JSON.stringify(left.activityEntries) === JSON.stringify(right.activityEntries);
 }
 
@@ -449,7 +456,7 @@ async function run() {
   const latest = await validateLatest(number, baseHead);
   const {validation, monthRecord} = latest;
   if (validation.status === 'out_of_scope') return;
-  const alreadyApplied = validation.status === 'rejected' && validation.reason?.code === 'DATE_ALREADY_RECORDED';
+  const alreadyApplied = validation.status === 'rejected' && ['SOURCE_ALREADY_RECORDED', 'DATE_ALREADY_RECORDED'].includes(validation.reason?.code);
   const replay = alreadyApplied ? recoverPreviouslyAppliedTask(latest.trustedIssue) : null;
   if (validation.status !== 'valid' && replay?.status !== 'valid') {
     const failure = replay?.reason ? replay : validation;
@@ -469,8 +476,8 @@ async function run() {
       return;
     }
     await assertPullRequestMatchesTask(pull, task, [filePath]);
-    const mainRecord = await getMonthRecord(task.targetDate, await getMainHead());
-    if (mainRecord.status !== 'present' || !mainRecord.dateExists) stop('unavailable', 'MERGED_CONTENT_NOT_ON_MAIN', '対象日の記録が main にあることを確認できません');
+    const mainRecord = await getMonthRecord(task.targetDate, await getMainHead(), task.source);
+    if (mainRecord.status !== 'present' || !mainRecord.sourceExists) stop('unavailable', 'MERGED_CONTENT_NOT_ON_MAIN', '対象日の同じ情報源の記録が main にあることを確認できません');
     assertMonthContentMatchesTask(mainRecord.content, task);
     const deployed = await waitForPages(pull.merge_commit_sha);
     const publicUrl = await verifyPublicActivity(task);
