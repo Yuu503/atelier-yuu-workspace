@@ -57,4 +57,4 @@
 - `Main Branch Safety`（Ruleset ID `29203665`）はActiveでdefault branch `main` を対象とします。bypass actorは空で、branch deletion禁止とnon-fast-forward（force push）禁止だけを適用します。したがって `Yuu503` を含む全主体に例外はありません。
 - `Yuu503` の個別User bypassにより、認証主体 `Yuu503` は一般文書をmainへ直接pushできます。設定で可能なことを確認し、不要なテストcommitは行っていません。
 - bypassはPR-policy全体に対するもので、GitHub設定ではファイル種別を区別しません。従ってYuu503のDocusaurus・実行コード・Workflowの直接pushを技術的に拒否する仕組みではありません。これらと混在変更は本WorkflowおよびAGENTS.mdに従って必ずPR経由で扱います。path単位の強制と検知Workflowは追加しません（合意済み）。
-- 既存Workflowは変更していません。Activity Log自動更新は専用branchからPRを作成してbuild・auto-merge・deployを行うため、mainへの直接commitに依存しません。既存自動運用への変更はありません。
+- 既存Workflowは変更していません。Activity Log自動更新は専用branchからPRを作成してbuild・auto-merge・deployを行うため、mainへの直接commitに依存しません。既存自動運用への変更はありません。 この監査記録をmainへ反映した際に起動した既存Workflow（run #65）も、build、検査、route smoke test、Pages deployまで成功しました。Activity Log validatorも成功しました。
