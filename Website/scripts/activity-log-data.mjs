@@ -44,11 +44,13 @@ function parseMonth(file, content, errors, directory) {
 
   const records = [];
   let current;
+  const sourcePattern = /^### ([^\n]+)$/u;
+  const validSource = (source) => source.length <= 40 && /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(source);
   let monthWrapperStarted = false;
   let monthWrapperEnded = false;
   const finishRecord = () => {
     if (!current) return;
-    if (current.notes.length === 0) {
+    if (current.notes.length === 0 || current.sources.some(({notes}) => notes.length === 0)) {
       errors.push(`${relativePath}: ${current.date} に活動メモがありません`);
     }
     records.push(current);
@@ -89,7 +91,9 @@ function parseMonth(file, content, errors, directory) {
         monthTitle: `${fileYear}年${Number(fileMonth)}月`,
         href: `/docs/activity-log/${fileYear}/${fileYear}-${fileMonth}#${date}`,
         notes: [],
+        sources: [],
       };
+      current.sourceNames = new Set();
       continue;
     }
 
@@ -101,8 +105,27 @@ function parseMonth(file, content, errors, directory) {
       if (line.trim()) errors.push(`${relativePath}: 日付見出しより前に本文があります`);
       continue;
     }
+    const sourceHeading = line.match(sourcePattern);
+    if (sourceHeading) {
+      const source = sourceHeading[1];
+      if (!validSource(source) || current.sourceNames.has(source)) {
+        errors.push(`${relativePath}: ${current.date} の情報源見出しが不正または重複しています`);
+        continue;
+      }
+      current.sourceNames.add(source);
+      current.currentSource = {name: source, notes: []};
+      current.sources.push(current.currentSource);
+      continue;
+    }
     if (line.startsWith('- ')) {
-      current.notes.push(line.slice(2).trim());
+      if (!current.currentSource) {
+        current.currentSource = {name: 'ChatGPT', notes: []};
+        current.sources.push(current.currentSource);
+        current.sourceNames.add('ChatGPT');
+      }
+      const note = line.slice(2).trim();
+      current.notes.push(note);
+      current.currentSource.notes.push(note);
       continue;
     }
     if (line.trim()) errors.push(`${relativePath}: ${current.date} に規定外の記法があります (${line})`);

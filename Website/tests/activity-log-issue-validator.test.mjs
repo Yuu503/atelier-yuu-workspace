@@ -17,6 +17,9 @@ const formEquivalentIssueFixture = Object.freeze({
   body: `### 対象日（JST）
 2026-11-28（JST）
 
+### 情報源
+ChatGPT
+
 ### 依頼種別
 新規追加
 
@@ -40,7 +43,7 @@ const trustedContext = Object.freeze({
   state: Object.freeze({
     issuesComplete: true,
     issues: Object.freeze([]),
-    monthRecord: Object.freeze({status: 'absent', dateExists: false}),
+    monthRecord: Object.freeze({status: 'absent', dateExists: false, sourceExists: false}),
   }),
 });
 
@@ -52,11 +55,24 @@ test('Issue Form と同じ本文契約を構造化タスクとして受け入れ
   const result = validateActivityLogIssue(formEquivalentIssueFixture, trustedContext);
   assert.equal(result.status, 'valid');
   assert.equal(result.task.targetDate, '2026-11-28');
+  assert.equal(result.task.source, 'ChatGPT');
   assert.equal(result.task.taskKind, '新規追加');
   assert.equal(result.task.issueType, 'Operation');
   assert.deepEqual(result.task.labels, ['activity-log', 'automated']);
   assert.equal(result.task.activityEntries.length, 3);
   assert.deepEqual(result.task.sources, ['公開リポジトリの記録']);
+});
+
+test('情報源を安全に検証し、旧IssueはChatGPTへ移行互換する', () => {
+  const claude = validateActivityLogIssueInput(cloneIssue({body: formEquivalentIssueFixture.body.replace('ChatGPT', 'Claude')}));
+  assert.equal(claude.status, 'parsed');
+  assert.equal(claude.task.source, 'Claude');
+  const unsafe = validateActivityLogIssueInput(cloneIssue({body: formEquivalentIssueFixture.body.replace('ChatGPT', '../Claude')}));
+  assert.equal(unsafe.reason.code, 'INVALID_SOURCE');
+  const legacyBody = formEquivalentIssueFixture.body.replace('### 情報源\nChatGPT\n\n', '');
+  const legacy = validateActivityLogIssueInput(cloneIssue({body: legacyBody}));
+  assert.equal(legacy.status, 'parsed');
+  assert.equal(legacy.task.source, 'ChatGPT');
 });
 
 test('GitHubメタデータで Issue Type と必須ラベルを検証する', () => {
@@ -160,42 +176,48 @@ test('活動内容と情報源が空または箇条書き以外なら拒否す�
   assert.equal(validateActivityLogIssueInput(cloneIssue({body: plainSource})).reason.code, 'INVALID_SOURCES');
 });
 
-test('同日依頼の重複をタイトルと本文の両方で検出する', () => {
+test('同じ日付・情報源の依頼は重複し、異なる情報源は許容する', () => {
   for (const duplicate of [
     {number: 20, title: 'Activity Log 更新依頼 - 2026-11-28', state: 'closed'},
     {number: 21, title: '旧形式の活動更新', body: '### 対象日（JST）\n2026-11-28（JST）\n\n### 依頼種別\n既存日の訂正', state: 'open'},
     {number: 22, title: '異なるタイトル', body: '### 対象日（JST）\n2026-11-28\n\n### 依頼種別\n新規追加', state: 'open'},
   ]) {
-    const result = validateActivityLogIssueState({targetDate: '2026-11-28', taskKind: '新規追加'}, {
-      issuesComplete: true, issues: [duplicate], currentIssueNumber: 18, monthRecord: {status: 'absent', dateExists: false},
+    const result = validateActivityLogIssueState({targetDate: '2026-11-28', source: 'ChatGPT', taskKind: '新規追加'}, {
+      issuesComplete: true, issues: [duplicate], currentIssueNumber: 18, monthRecord: {status: 'absent', dateExists: false, sourceExists: false},
     });
     assert.equal(result.reason.code, 'DUPLICATE_ISSUE');
   }
+  const otherSource = {number: 24, title: 'Activity Log 更新依頼 - 2026-11-28', body: '### 情報源\nClaude', state: 'open'};
+  assert.equal(validateActivityLogIssueState({targetDate: '2026-11-28', source: 'ChatGPT', taskKind: '新規追加'}, {
+    issuesComplete: true, issues: [otherSource], monthRecord: {status: 'absent', dateExists: false, sourceExists: false},
+  }).status, 'state_valid');
 });
 
 test('標準形式と旧形式をまたぐ同日本文は重複として扱う', () => {
   for (const bodyDate of ['2026-11-28', '2026-11-28（JST）']) {
-    const result = validateActivityLogIssueState({targetDate: '2026-11-28', taskKind: '新規追加'}, {
+    const result = validateActivityLogIssueState({targetDate: '2026-11-28', source: 'ChatGPT', taskKind: '新規追加'}, {
       issuesComplete: true,
       issues: [{number: 23, title: 'Activity Log 更新依頼 - 2026-11-27', body: `### 対象日（JST）\n${bodyDate}\n\n### 依頼種別\n既存日の訂正`, state: 'closed'}],
       currentIssueNumber: 18,
-      monthRecord: {status: 'absent', dateExists: false},
+      monthRecord: {status: 'absent', dateExists: false, sourceExists: false},
     });
     assert.equal(result.reason.code, 'DUPLICATE_ISSUE');
   }
 });
 
 test('月次記録と Issue 一覧の状態取得失敗は成功扱いにしない', () => {
-  const task = {targetDate: '2026-11-28', taskKind: '新規追加'};
-  assert.equal(validateActivityLogIssueState(task, {issuesComplete: false, issues: [], monthRecord: {status: 'absent', dateExists: false}}).status, 'unavailable');
+  const task = {targetDate: '2026-11-28', source: 'ChatGPT', taskKind: '新規追加'};
+  assert.equal(validateActivityLogIssueState(task, {issuesComplete: false, issues: [], monthRecord: {status: 'absent', dateExists: false, sourceExists: false}}).status, 'unavailable');
   assert.equal(validateActivityLogIssueState(task, {issuesComplete: true, issues: [], monthRecord: {status: 'unavailable'}}).reason.code, 'MONTH_RECORD_UNAVAILABLE');
 });
 
 test('新規追加と訂正の状態条件を区別する', () => {
-  const base = {issuesComplete: true, issues: [], monthRecord: {status: 'present', dateExists: true}};
-  assert.equal(validateActivityLogIssueState({targetDate: '2026-11-28', taskKind: '新規追加'}, base).reason.code, 'DATE_ALREADY_RECORDED');
-  assert.equal(validateActivityLogIssueState({targetDate: '2026-11-28', taskKind: '既存日の訂正'}, base).status, 'state_valid');
-  assert.equal(validateActivityLogIssueState({targetDate: '2026-11-28', taskKind: '既存日の訂正'}, {...base, monthRecord: {status: 'absent', dateExists: false}}).reason.code, 'CORRECTION_TARGET_MISSING');
+  const base = {issuesComplete: true, issues: [], monthRecord: {status: 'present', dateExists: true, sourceExists: true}};
+  const task = {targetDate: '2026-11-28', source: 'ChatGPT', taskKind: '新規追加'};
+  assert.equal(validateActivityLogIssueState(task, base).reason.code, 'SOURCE_ALREADY_RECORDED');
+  assert.equal(validateActivityLogIssueState({...task, source: 'Claude'}, {...base, monthRecord: {status: 'present', dateExists: true, sourceExists: false}}).status, 'state_valid');
+  assert.equal(validateActivityLogIssueState({...task, taskKind: '既存日の訂正'}, base).status, 'state_valid');
+  assert.equal(validateActivityLogIssueState({...task, taskKind: '既存日の訂正'}, {...base, monthRecord: {status: 'absent', dateExists: false, sourceExists: false}}).reason.code, 'CORRECTION_TARGET_MISSING');
 });
 
 test('敵対的な本文文字列をコードやパスとして評価せず、データのまま返す', () => {

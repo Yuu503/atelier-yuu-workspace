@@ -24,6 +24,8 @@ function validateTask(task) {
     return 'TARGET_DATE_INVALID';
   }
   if (!['新規追加', '既存日の訂正'].includes(task.taskKind)
+    || typeof task.source !== 'string' || task.source.length > 40
+    || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(task.source)
     || task.collectionResult !== '活動あり'
     || !Number.isInteger(task.issueNumber) || task.issueNumber < 1
     || typeof task.authorLogin !== 'string' || !task.authorLogin
@@ -79,16 +81,37 @@ function parseMonth(content, year, month) {
     const [, headingMonth, day, date] = heading;
     if (Number(headingMonth) !== Number(month) || date !== `${year}-${month}-${day.padStart(2, '0')}` || !validDate(date)) return null;
     const start = index;
-    const entries = [];
-    index += 1;
-    for (; index < closeIndex && !lines[index].startsWith('## '); index += 1) {
+    const sourceRecords = [];
+    const sourceNames = new Set();
+    let current;
+    let sawSourceHeading = false;
+    for (index += 1; index < closeIndex && !lines[index].startsWith('## '); index += 1) {
       const item = lines[index];
       if (!item.trim()) continue;
-      if (!item.startsWith('- ') || !item.slice(2).trim()) return null;
-      entries.push(item.slice(2));
+      const sourceHeading = item.match(/^### ([^\n]+)$/u);
+      if (sourceHeading) {
+        sawSourceHeading = true;
+        const name = sourceHeading[1];
+        if (name.length > 40 || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(name) || sourceNames.has(name)) return null;
+        current = {name, entries: []};
+        sourceNames.add(name);
+        sourceRecords.push(current);
+        continue;
+      }
+      if (item.startsWith('- ') && item.slice(2).trim()) {
+        if (!current) {
+          if (sawSourceHeading) return null;
+          current = {name: 'ChatGPT', entries: []};
+          sourceNames.add('ChatGPT');
+          sourceRecords.push(current);
+        }
+        current.entries.push(item.slice(2));
+        continue;
+      }
+      return null;
     }
-    if (entries.length === 0) return null;
-    records.push({date, entries, start, end: index});
+    if (!sourceRecords.length || sourceRecords.some(({entries}) => entries.length === 0)) return null;
+    records.push({date, sources: sourceRecords, start, end: index});
     index -= 1;
   }
   for (let index = 1; index < records.length; index += 1) {
@@ -115,40 +138,48 @@ async function dateExistsElsewhere(activityRoot, targetDate, targetPath) {
   return false;
 }
 
-function renderEntry(task) {
+function renderEntry(task, includeDate = true) {
   const [, month, day] = task.targetDate.split('-');
-  return [`## ${Number(month)}月${Number(day)}日 {/* #${task.targetDate} */}`, ...task.activityEntries.map((line) => `- ${line}`)].join('\n');
+  const dateHeading = `## ${Number(month)}月${Number(day)}日 {/* #${task.targetDate} */}`;
+  return [...(includeDate ? [dateHeading] : []), `### ${task.source}`, ...task.activityEntries.map((line) => `- ${line}`)].join('\n');
 }
 
 function planUpdate(content, task, year, month) {
   const parsed = parseMonth(content, year, month);
   if (!parsed) return {error: 'MONTH_RECORD_INVALID'};
   const existing = parsed.records.find(({date}) => date === task.targetDate);
-  if (existing) {
-    if (existing.entries.length === task.activityEntries.length
-      && existing.entries.every((entry, index) => entry === task.activityEntries[index])) return {unchanged: true};
-    if (task.taskKind === '新規追加') return {error: 'DATE_ALREADY_RECORDED'};
+  const existingSource = existing?.sources.find(({name}) => name === task.source);
+  if (existingSource) {
+    if (existingSource.entries.length === task.activityEntries.length
+      && existingSource.entries.every((entry, index) => entry === task.activityEntries[index])) return {unchanged: true};
+    if (task.taskKind === '新規追加') return {error: 'SOURCE_ALREADY_RECORDED'};
     return {error: 'CORRECTION_POLICY_UNDEFINED'};
   }
   if (task.taskKind === '既存日の訂正') return {error: 'CORRECTION_TARGET_MISSING'};
 
-  const entry = renderEntry(task);
+  const entry = renderEntry(task, !existing);
   const before = parsed.lines.slice(0, parsed.openIndex + 1).join(parsed.newline);
   const monthBody = parsed.lines.slice(parsed.openIndex + 1, parsed.closeIndex);
   const after = parsed.lines.slice(parsed.closeIndex).join(parsed.newline);
-  const insertion = parsed.records.findIndex(({date}) => date < task.targetDate);
-  if (insertion >= 0) {
-    const lineIndex = parsed.records[insertion].start - parsed.openIndex - 1;
-    monthBody.splice(lineIndex, 0, entry, '');
+  const insertion = parsed.records.find(({date}) => date === task.targetDate);
+  if (insertion) {
+    const lineIndex = insertion.end - parsed.openIndex - 1;
+    monthBody.splice(lineIndex, 0, '', ...renderEntry(task, false).split('\n'), '');
   } else {
-    while (monthBody.length && !monthBody.at(-1).trim()) monthBody.pop();
-    monthBody.push('', entry, '');
+    const dateInsertion = parsed.records.findIndex(({date}) => date < task.targetDate);
+    if (dateInsertion >= 0) {
+      const lineIndex = parsed.records[dateInsertion].start - parsed.openIndex - 1;
+      monthBody.splice(lineIndex, 0, entry, '');
+    } else {
+      while (monthBody.length && !monthBody.at(-1).trim()) monthBody.pop();
+      monthBody.push('', entry, '');
+    }
   }
   return {content: [before, ...monthBody, after].join(parsed.newline)};
 }
 
 function equivalentTask(left, right) {
-  const fields = ['issueNumber', 'authorLogin', 'targetDate', 'taskKind', 'collectionResult', 'activityEntries', 'sources'];
+  const fields = ['issueNumber', 'authorLogin', 'targetDate', 'source', 'taskKind', 'collectionResult', 'activityEntries', 'sources'];
   return fields.every((field) => JSON.stringify(left?.[field]) === JSON.stringify(right?.[field]));
 }
 
@@ -160,7 +191,7 @@ async function revalidateTask(task, revalidate, allowAlreadyRecorded = false) {
   } catch {
     return result('unavailable', 'REVALIDATION_FAILED', '書込前の最新 Issue 状態を取得できません');
   }
-  if (allowAlreadyRecorded && fresh?.status === 'rejected' && fresh.reason?.code === 'DATE_ALREADY_RECORDED') {
+  if (allowAlreadyRecorded && fresh?.status === 'rejected' && ['SOURCE_ALREADY_RECORDED', 'DATE_ALREADY_RECORDED'].includes(fresh.reason?.code)) {
     return {alreadyRecorded: true};
   }
   if (fresh?.status === 'unavailable') {
@@ -248,7 +279,7 @@ export async function applyActivityLogTask(task, {rootDir, revalidate} = {}) {
       existed = true;
     } catch (error) {
       if (error.code !== 'ENOENT') return result('failed', 'MONTH_READ_FAILED', '対象月の Markdown を読み込めません');
-      if (validation?.alreadyRecorded) return result('rejected', 'DATE_ALREADY_RECORDED', 'Validator は対象日の記録済みを返しましたが、月次ファイルを確認できません');
+      if (validation?.alreadyRecorded) return result('rejected', 'SOURCE_ALREADY_RECORDED', 'Validator は対象日の同じ情報源が記録済みと返しましたが、月次ファイルを確認できません');
       if (task.taskKind !== '新規追加') return result('rejected', 'CORRECTION_TARGET_MISSING', '訂正対象となる月次記録がありません');
       if (await dateExistsElsewhere(activityRoot, task.targetDate, paths.target)) return result('rejected', 'DATE_EXISTS_IN_OTHER_MONTH', '対象日が別の月次ファイルに存在します');
       content = `---\ntitle: ${paths.year}年${Number(paths.month)}月\ndescription: ${paths.year}年${Number(paths.month)}月の活動記録。\nsidebar_label: ${Number(paths.month)}月\nsidebar_position: -${paths.year}${paths.month}\n---\n\n<div className="activityLogMonth">\n\n${renderEntry(task)}\n\n</div>\n`;
