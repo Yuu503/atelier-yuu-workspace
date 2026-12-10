@@ -208,9 +208,18 @@ export function assertMonthContentMatchesTask(content, task) {
   let currentSource = 'ChatGPT';
   for (let index = start + 1; index < lines.length && !lines[index].startsWith('## ') && lines[index] !== '</div>'; index += 1) {
     const sourceHeading = lines[index].match(/^### (.+)$/u);
-    if (sourceHeading) currentSource = sourceHeading[1];
-    else if (lines[index].startsWith('- ') && currentSource === targetSource) entries.push(lines[index].slice(2));
-    else if (lines[index].trim()) stop('unavailable', 'EXISTING_PR_TARGET_INVALID', '既存 PR の対象日の記録形式が想定外です');
+    if (!lines[index].trim()) continue;
+    if (sourceHeading) {
+      if (sourceHeading[1].length > 40 || sourceHeading[1] !== sourceHeading[1].trim()
+        || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(sourceHeading[1])) {
+        stop('unavailable', 'EXISTING_PR_TARGET_INVALID', '既存 PR の対象日の記録形式が想定外です');
+      }
+      currentSource = sourceHeading[1];
+    } else if (lines[index].startsWith('- ')) {
+      if (currentSource === targetSource) entries.push(lines[index].slice(2));
+    } else {
+      stop('unavailable', 'EXISTING_PR_TARGET_INVALID', '既存 PR の対象日の記録形式が想定外です');
+    }
   }
   if (JSON.stringify(entries) !== JSON.stringify(task.activityEntries)) stop('unavailable', 'EXISTING_PR_CONTENT_MISMATCH', '既存 PR の活動記録が最新 Issue と一致しません');
 }
