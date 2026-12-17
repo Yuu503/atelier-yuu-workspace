@@ -17,6 +17,7 @@
 - [ブランドカラー・テーマ実装の内部記録](design/brand-colors.md): CSSの配色トークンと旧公開資料の計算値。現行のWCAG適合を宣言する資料ではありません。
 - [Activity Log Issue Validator](design/activity-log-issue-validator.md): Issue入力、認可、状態判定、検証結果の契約。
 - [Activity Log Task Handler](design/activity-log-task-handler.md): 検証済みタスクの月次記録への反映、競合・再実行の契約。
+- [AI駆動開発の取り組み — 文書構造](design/ai-driven-development-document-structure.md): 公開ページ構成と執筆中の進捗管理。
 
 ## Procedures（実行手順）
 
