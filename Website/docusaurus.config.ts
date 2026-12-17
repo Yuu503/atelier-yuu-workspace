@@ -173,6 +173,12 @@ const config: Config = {
         {to: '/docs/methodology', label: 'Methodology', position: 'left'},
         {to: '/docs/research', label: 'Research', position: 'left'},
         {
+          type: 'docSidebar',
+          sidebarId: 'aiDrivenDevelopmentSidebar',
+          position: 'left',
+          label: 'AI-Driven Development',
+        },
+        {
           to: '/docs/activity-log',
           label: 'Activity Log',
           position: 'left',
@@ -200,6 +206,7 @@ const config: Config = {
             {label: 'Philosophy', to: '/docs/philosophy'},
             {label: 'Methodology', to: '/docs/methodology'},
             {label: 'Research', to: '/docs/research'},
+            {label: 'AI-Driven Development', to: '/docs/ai-driven-development'},
             {label: 'Activity Log', to: '/docs/activity-log'},
             {label: 'About', to: '/docs/about'},
           ],

@@ -20,6 +20,24 @@ const activityLogYears = readdirSync(path.resolve('content/activity-log'), {with
  Create as many sidebars as you want.
  */
 const sidebars: SidebarsConfig = {
+  aiDrivenDevelopmentSidebar: [
+    {
+      type: 'category',
+      label: 'AI駆動開発の取り組み',
+      link: {type: 'doc', id: 'ai-driven-development/index'},
+      items: [
+        {type: 'doc', id: 'ai-driven-development/what-is-ai-driven-development'},
+        {type: 'doc', id: 'ai-driven-development/principles'},
+        {type: 'doc', id: 'ai-driven-development/development-environment'},
+        {type: 'doc', id: 'ai-driven-development/workflow-design'},
+        {type: 'doc', id: 'ai-driven-development/continuous-improvement'},
+        {type: 'doc', id: 'ai-driven-development/agent-collaboration'},
+        {type: 'doc', id: 'ai-driven-development/evaluation'},
+        {type: 'doc', id: 'ai-driven-development/practice-and-research'},
+        {type: 'doc', id: 'ai-driven-development/future-outlook'},
+      ],
+    },
+  ],
   aboutSidebar: [
     {type: 'doc', id: 'about/index', label: 'プロフィール'},
   ],

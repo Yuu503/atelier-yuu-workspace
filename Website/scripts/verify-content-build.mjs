@@ -83,15 +83,16 @@ const categoryPages = [
 
 for (const [file, categoryRoute, childRoutes] of categoryPages) {
   const html = await readFile(path.join(build, file), 'utf8');
-  const listStart = html.indexOf('<section class=row>');
+  const listStart = html.search(/<section class=(?:"row"|'row'|row)>/u);
   const listEnd = html.indexOf('</section>', listStart);
   assert.ok(listStart >= 0 && listEnd > listStart, `${file} does not render its document card list`);
   const cards = html.slice(listStart, listEnd);
-  const normalizedCards = cards.replaceAll(/href="([^"]+)\/"/gu, 'href="$1"');
+  const links = Array.from(cards.matchAll(/\shref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gu),
+    ([, double, single, bare]) => (double ?? single ?? bare).replace(/\/$/u, ''));
   for (const route of childRoutes) {
-    assert.ok(cards.includes(route), `${file} does not list ${route}`);
+    assert.ok(links.includes(route), `${file} does not list ${route}`);
   }
-  assert.equal(normalizedCards.includes(`href="${categoryRoute}"`), false, `${file} lists itself as a child`);
+  assert.equal(links.includes(categoryRoute), false, `${file} lists itself as a child`);
   for (const internalRoute of ['activity-log-issue-registration', 'activity-log-issue-validator', 'activity-log-task-handler']) {
     assert.equal(cards.includes(internalRoute), false, `${file} exposes an internal Activity Log manual`);
   }
