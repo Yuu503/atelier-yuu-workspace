@@ -16,6 +16,7 @@ Atelier Yuu個人の実践方法、契約依存の運用、調査知見を管理
 - [main branch change workflow](workflows/main-branch-change-workflow.md): mainへの直接pushとPRの判断、監査記録
 - [Website掲載判断Workflow](workflows/website-publication-workflow.md): 個人Workspace文書のWebsite読者価値と公開条件を判断
 - [検討記録Workflow](workflows/discussion-record-workflow.md): 議論を記録にするかの判断から、確認、公開、後からの更新まで
+- [AI駆動開発 基本方針ギャップ点検Workflow](workflows/ai-driven-development-gap-check-workflow.md): 基本方針の記述を守る・目指す・調べる・展望に分け、リスクに応じた深さで規約・実装・運用を確かめる点検の手順
 - [Websiteカテゴリー選定Workflow](workflows/website-category-selection-workflow.md): 読者が探す目的とWebsiteの既存構成に沿って配置
 - [公開Activity Log記録Manual](manuals/activity-log-operations.md): 月次Markdownを正本とする個人Websiteの公開記録
 - [Activity Log更新Procedure](procedures/website-activity-log-update-procedure.md): 依頼の検証、月次正本の更新、公開確認の安全な流れ
