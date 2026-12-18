@@ -107,10 +107,10 @@ jobs:
             fi
           }
 
-          verify_route /docs/methodology '方法論'
+          verify_route /docs/practice '実践'
           verify_route /docs/activity-log '活動記録'
           verify_route /docs/activity-log/operations '/docs/activity-log'
-          verify_route /docs/methodology/practice-and-research '/docs/methodology'
+          verify_route /docs/methodology/practice-and-research '/docs/practice'
         working-directory: Website
 
       - name: Upload build artifact
