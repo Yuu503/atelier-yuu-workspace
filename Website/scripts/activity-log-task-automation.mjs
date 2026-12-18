@@ -411,10 +411,14 @@ export function toVisibleActivityText(markdown) {
     .trim();
 }
 
+const inlineTagPattern = /<\/?(?:a|abbr|b|bdi|bdo|cite|code|data|del|dfn|em|i|ins|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr)(?:\s[^>]*)?\/?>/giu;
+
 export function htmlToVisibleText(html) {
   return html
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/giu, ' ')
     .replace(/<!--[\s\S]*?-->/gu, ' ')
+    // インライン要素のタグは文中にあるため空白を入れずに除き、Markdown 表示文と同じ連続した文字列にする。
+    .replace(inlineTagPattern, '')
     .replace(/<[^>]*>/gu, ' ')
     .replace(/&nbsp;|&#160;/giu, ' ')
     .replace(/&quot;/giu, '"')

@@ -54,6 +54,14 @@ test('公開ページ検証は HTML text と Markdown 表示文を比較する',
   assert.equal(htmlToVisibleText('<p>確認した PR #31 を見る &amp; 続ける</p>'), '確認した PR #31 を見る & 続ける');
 });
 
+test('公開ページ検証は文中のインライン要素で空白を増やさない', () => {
+  const markdown = '組織移管において、`ateliers-voice-engines` の移行計画を **検討**した。';
+  const html = '<li>組織移管において、<code>ateliers-voice-engines</code> の移行計画を <strong>検討</strong>した。</li>';
+  assert.equal(htmlToVisibleText(html), toVisibleActivityText(markdown));
+  assert.equal(htmlToVisibleText('<p>前の<a href="https://example.test/31">PR #31</a>を見る</p>'), toVisibleActivityText('前の[PR #31](https://example.test/31)を見る'));
+  assert.equal(htmlToVisibleText('<ul><li>一つ目</li><li>二つ目</li></ul>'), '一つ目 二つ目');
+});
+
 test('月次ファイルの存在と対象日レコードの存在を区別する', () => {
   const content = '## 11月19日 {/* #2026-11-19 */}\n\n- 記録済み。\n';
   assert.equal(monthRecordContainsDate(content, '2026-11-29'), false);
