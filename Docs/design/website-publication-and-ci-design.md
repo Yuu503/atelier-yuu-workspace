@@ -12,14 +12,14 @@
 
 | source path | 正本と責務 | 公開route |
 | --- | --- | --- |
-| `Website/content/about/**`、`methodology/**`、`research/**`、`website/**`、`legal/**` | Website固有の紹介・公開説明・記事 | 既存 `/docs/...` routeをslugで維持 |
+| `Website/content/about/**`、`practice/**`、`research/**`、`website/**`、`legal/**` | Website固有の紹介・公開説明・記事 | 既存 `/docs/...` routeをslugで維持 |
 | `Website/content/activity-log/YYYY/YYYY-MM.md` | 月次の公開活動記録原本 | `/docs/activity-log/YYYY/YYYY-MM` |
 | `Website/docs/design/brand-colors.md` | ブランドカラーとテーマCSSの内部参照 | Docusaurus生成対象外 |
-| `Docs/workflows/personal-practice-and-research-publication.md` | 個人の調査・実践・共有方法 | Websiteでは直接掲載しない。Methodology概要からGitHub上の正本へ案内 |
+| `Docs/workflows/personal-practice-and-research-publication.md` | 個人の調査・実践・共有方法 | Websiteでは直接掲載しない。Practice概要からGitHub上の正本へ案内 |
 | `Docs/manuals/activity-log-operations.md` | 公開Activity Logの記録原則とWebsite/Hub境界 | Websiteでは直接掲載しない。Activity Log概要と事例からGitHub上の正本へ案内 |
 | `Website/docs/**` とそれ以外の `Docs/**` | Website実装契約・非掲載Workspace文書 | Docusaurus生成対象外 |
 
-Methodology・Activity Logページは読者向けの案内と公開記録の役割を保ちます。必要なWorkflow・記録ManualはWebsite本文からGitHub上の正本へ外部リンクし、Workspace Docsの独立サイドバーや正本からWebsiteへ戻るリンクは設けません。Activity Logの最新月探索はWebsite実行ディレクトリから `content/activity-log/` を読み続け、月次原本、Recent Activity、過去blog URL redirect、日付anchorを維持します。Issue Form・登録Procedure・Validator/HandlerはWebsite固有の実装契約としてWebsite側に保持します。
+Practice・Activity Logページは読者向けの案内と公開記録の役割を保ちます。必要なWorkflow・記録ManualはWebsite本文からGitHub上の正本へ外部リンクし、Workspace Docsの独立サイドバーや正本からWebsiteへ戻るリンクは設けません。Activity Logの最新月探索はWebsite実行ディレクトリから `content/activity-log/` を読み続け、月次原本、Recent Activity、過去blog URL redirect、日付anchorを維持します。Issue Form・登録Procedure・Validator/HandlerはWebsite固有の実装契約としてWebsite側に保持します。
 
 Website contentには従来routeを保つslugを使用します。Workspace Docsの正本にはDocusaurus routeのためのslugを置きません。旧 `/docs/activity-log/operations` はActivity Log概要へ、旧 `/docs/methodology/practice-and-research` はMethodology概要へ転送します。旧 `/workspace-docs/...` canonical routeは意図的に廃止し、復帰用redirectを設けません。`Website/AGENTS.md` から登録Procedureへの既存入口は変えません。
 

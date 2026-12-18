@@ -1,7 +1,7 @@
 ---
 title: タスク管理の方法
 description: 人間とクラウド AI・ローカル AI が役割を分担し、仕組みを改善する考え方。
-displayed_sidebar: methodologySidebar
+displayed_sidebar: practiceSidebar
 slug: /task-management
 ---
 

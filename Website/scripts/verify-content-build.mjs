@@ -11,10 +11,11 @@ const exists = async (file) => access(file).then(() => true, () => false);
 
 const publicRoutes = [
   'docs/overview/index.html', 'docs/site-guide/index.html', 'docs/about/index.html',
-  'docs/philosophy/index.html', 'docs/methodology/index.html',
-  'docs/task-management/index.html', 'docs/methodology/case-studies/index.html',
-  'docs/methodology/case-studies/activity-log-automation/index.html',
-  'docs/methodology/case-studies/activity-log-automation-details/index.html', 'docs/research/index.html',
+  'docs/philosophy/index.html', 'docs/practice/index.html',
+  'docs/task-management/index.html', 'docs/practice/case-studies/index.html',
+  'docs/practice/case-studies/activity-log-automation/index.html',
+  'docs/practice/case-studies/activity-log-automation-details/index.html', 'docs/research/index.html',
+  'docs/practice/discussions/index.html', 'docs/practice/discussions/ds-930-review/index.html',
   'docs/task-management-validation/index.html', 'docs/environment/index.html',
   'docs/activity-log/index.html', 'docs/contact/index.html',
   'docs/privacy-policy/index.html', 'docs/cookie-policy/index.html',
@@ -42,7 +43,7 @@ for (const route of publicRoutes) {
 
 const legacyRouteTargets = new Map([
   ['docs/activity-log/operations', '/docs/activity-log/'],
-  ['docs/methodology/practice-and-research', '/docs/methodology/'],
+  ['docs/methodology/practice-and-research', '/docs/practice/'],
 ]);
 
 for (const [route, target] of legacyRouteTargets) {
@@ -88,8 +89,9 @@ for (const file of activityLog.monthFiles) {
 
 const categoryPages = [
   ['docs/ai-driven-development/references/index.html', '/docs/ai-driven-development/references', ['/docs/ai-driven-development/references/human-ai-collaboration', '/docs/ai-driven-development/references/ds-930']],
-  ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/docs/methodology/case-studies']],
-  ['docs/methodology/case-studies/index.html', '/docs/methodology/case-studies', ['/docs/methodology/case-studies/activity-log-automation']],
+  ['docs/practice/index.html', '/docs/practice', ['/docs/task-management', '/docs/practice/case-studies', '/docs/practice/discussions']],
+  ['docs/practice/discussions/index.html', '/docs/practice/discussions', ['/docs/practice/discussions/ds-930-review']],
+  ['docs/practice/case-studies/index.html', '/docs/practice/case-studies', ['/docs/practice/case-studies/activity-log-automation']],
   ['docs/research/index.html', '/docs/research', ['/docs/task-management-validation']],
   ['docs/website/index.html', '/docs/website', ['/docs/site-guide', '/docs/site-policy']],
   ['docs/legal/index.html', '/docs/legal', ['/docs/privacy-policy', '/docs/cookie-policy', '/docs/terms-of-use', '/docs/copyright-license']],
@@ -112,14 +114,14 @@ for (const [file, categoryRoute, childRoutes] of categoryPages) {
   }
 }
 
-const methodologyPage = await readFile(path.join(build, 'docs/methodology/index.html'), 'utf8');
-assert.ok(methodologyPage.includes(
+const practicePage = await readFile(path.join(build, 'docs/practice/index.html'), 'utf8');
+assert.ok(practicePage.includes(
   'https://github.com/Yuu503/atelier-yuu-workspace/blob/main/Docs/workflows/personal-practice-and-research-publication.md'),
-'Methodology must link to the Workspace publication Workflow source');
+'Practice must link to the Workspace publication Workflow source');
 
 const sidebarCases = [
   ['docs/ai-driven-development/references/ds-930/index.html', ['/docs/ai-driven-development/02-principles', '/docs/ai-driven-development/references/human-ai-collaboration', '/docs/ai-driven-development/references/ds-930'], ['/docs/task-management']],
-  ['docs/methodology/case-studies/activity-log-automation/index.html', ['/docs/methodology/case-studies/activity-log-automation', '/docs/methodology/case-studies/activity-log-automation-details'], []],
+  ['docs/practice/case-studies/activity-log-automation/index.html', ['/docs/practice/case-studies/activity-log-automation', '/docs/practice/case-studies/activity-log-automation-details'], []],
   ['docs/about/index.html', ['/docs/about'], ['/docs/overview', '/docs/philosophy', '/docs/environment']],
   ['docs/website/index.html', ['/docs/website', '/docs/site-guide', '/docs/site-policy'], ['/docs/contact', '/docs/brand-colors']],
   ['docs/legal/index.html', ['/docs/legal', '/docs/privacy-policy', '/docs/cookie-policy', '/docs/terms-of-use', '/docs/copyright-license'], ['/docs/site-guide', '/docs/contact']],
@@ -167,10 +169,10 @@ for (const route of [
   assert.equal(await exists(path.join(build, route)), false, `内部運用文書が公開ページとして生成されています: /${route}`);
 }
 
-const introduction = await readFile(path.join(build, 'docs/methodology/case-studies/activity-log-automation/index.html'), 'utf8');
-assert.ok(introduction.includes('/docs/methodology/case-studies/activity-log-automation-details'), '一般向けページから詳細ページへリンクされていません');
+const introduction = await readFile(path.join(build, 'docs/practice/case-studies/activity-log-automation/index.html'), 'utf8');
+assert.ok(introduction.includes('/docs/practice/case-studies/activity-log-automation-details'), '一般向けページから詳細ページへリンクされていません');
 assert.doesNotMatch(introduction, /docs\/(?:procedures|design)\/|Validator|Task Handler|workflow_dispatch|GitHub Actions/u, '一般向けページに実装用語や詳細文書リンクが含まれています');
-const details = await readFile(path.join(build, 'docs/methodology/case-studies/activity-log-automation-details/index.html'), 'utf8');
+const details = await readFile(path.join(build, 'docs/practice/case-studies/activity-log-automation-details/index.html'), 'utf8');
 assert.ok(details.includes('仕組みの全体像'), '詳細ページの処理説明が生成されていません');
 assert.ok(details.includes('docs/procedures/activity-log-issue-registration.md'), '詳細ページの運用文書リンクが生成されていません');
 const guidelineRedirect = await readFile(path.join(build, 'docs/activity-log-guidelines/index.html'), 'utf8');

@@ -12,8 +12,8 @@ const destinations = [
     icon: <><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/></>,
   },
   {
-    title: 'Methodology',
-    to: '/docs/methodology',
+    title: 'Practice',
+    to: '/docs/practice',
     icon: <><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4m0 0H6v4m6-4h6v4"/></>,
   },
   {

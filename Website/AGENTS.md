@@ -33,7 +33,7 @@ Website contentの公開URLは front matter の `slug` で維持し、`/docs/...
 | 内容 | 保存先 |
 | --- | --- |
 | プロフィール・概要・考え方・公開環境 | `content/about/index.md`、`content/about/overview.md`、`content/about/philosophy.md`、`content/about/environment.md` |
-| 方法論・タスク管理 | `content/methodology/index.md`、`content/methodology/task-management.md` |
+| 実践・タスク管理 | `content/practice/index.md`、`content/practice/task-management.md` |
 | 調査・技術検証 | `content/research/index.md`、`content/research/task-management-validation.md` |
 | Activity Logの説明と月別正本 | `content/activity-log/index.md`、`content/activity-log/YYYY/YYYY-MM.md` |
 | サイト案内・運営 | `content/website/index.md`、`content/website/site-guide.md`、`content/website/site-policy.md` |
@@ -59,7 +59,7 @@ Website contentの公開URLは front matter の `slug` で維持し、`/docs/...
 - カテゴリ入口には、標準の `DocCardList` などを使ってカテゴリ内のページ一覧を表示します。サイドバーが個別の順序・グループを持つ場合は、現在のナビゲーションの意味を保つ範囲で手動定義を維持できます。
 - 公開ページの front matter の `slug` は、物理パスや文書IDを変えても既存公開URLを保つために使います。ファイル移動時は公開URL、文書ID、カテゴリ一覧、サイドバー、相対リンク、画像、編集リンク、ナビ・フッター・トップ、生成処理、リダイレクトとテストを検索して確認します。
 - 公開コンテンツに管理用READMEを置きません。開発・運用向けのREADMEと索引はDocusaurusの対象外である `docs/` に置きます。
-- 方法論の実践事例は、公開記事の内容が完成した段階で `content/methodology/case-studies/index.md` と `content/methodology/case-studies/activity-log-automation.md` を配置します。未完成記事や空のカテゴリは先行して公開しません。
+- 実践の実践事例と検討記録（`content/practice/discussions/`）は、公開記事の内容が完成した段階で `content/practice/case-studies/index.md` と `content/practice/case-studies/activity-log-automation.md` を配置します。未完成記事や空のカテゴリは先行して公開しません。
 
 ### docs/ 文書分類と参照
 

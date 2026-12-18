@@ -16,7 +16,7 @@ test('Docusaurus publishes Website content only and keeps the /docs route', asyn
     'Workspace Docs must not be a Docusaurus source or route');
   for (const [route, target] of [
     ['/docs/activity-log/operations', '/docs/activity-log'],
-    ['/docs/methodology/practice-and-research', '/docs/methodology'],
+    ['/docs/methodology/practice-and-research', '/docs/practice'],
   ]) {
     assert.ok(config.includes(`from: '${route}'`) && config.includes(`to: '${target}'`),
       `The retired route ${route} should lead to its relevant Website overview`);
@@ -27,9 +27,10 @@ test('public pages follow the approved category structure and contact remains in
   const expected = [
     'contact.md',
     'about/index.md', 'about/overview.md', 'about/philosophy.md', 'about/environment.md',
-    'methodology/index.md', 'methodology/task-management.md',
-    'methodology/case-studies/index.md', 'methodology/case-studies/activity-log-automation.md',
-    'methodology/case-studies/activity-log-automation-details.md',
+    'practice/index.md', 'practice/task-management.md',
+    'practice/case-studies/index.md', 'practice/case-studies/activity-log-automation.md',
+    'practice/case-studies/activity-log-automation-details.md',
+    'practice/discussions/index.md', 'practice/discussions/ds-930-review.md',
     'research/index.md', 'research/task-management-validation.md',
     'activity-log/index.md', 'activity-log/2026/_category_.json',
     'activity-log/2026/2026-10.md', 'activity-log/2026/2026-11.md',
@@ -62,11 +63,13 @@ test('moved documents preserve their existing public slugs', async () => {
     'about/overview.md': '/overview',
     'about/philosophy.md': '/philosophy',
     'about/environment.md': '/environment',
-    'methodology/index.md': '/methodology',
-    'methodology/task-management.md': '/task-management',
-    'methodology/case-studies/index.md': '/methodology/case-studies',
-    'methodology/case-studies/activity-log-automation.md': '/methodology/case-studies/activity-log-automation',
-    'methodology/case-studies/activity-log-automation-details.md': '/methodology/case-studies/activity-log-automation-details',
+    'practice/index.md': '/practice',
+    'practice/task-management.md': '/task-management',
+    'practice/case-studies/index.md': '/practice/case-studies',
+    'practice/case-studies/activity-log-automation.md': '/practice/case-studies/activity-log-automation',
+    'practice/case-studies/activity-log-automation-details.md': '/practice/case-studies/activity-log-automation-details',
+    'practice/discussions/index.md': '/practice/discussions',
+    'practice/discussions/ds-930-review.md': '/practice/discussions/ds-930-review',
     'research/index.md': '/research',
     'research/task-management-validation.md': '/task-management-validation',
     'activity-log/index.md': '/activity-log',
@@ -86,7 +89,7 @@ test('moved documents preserve their existing public slugs', async () => {
 
 test('category pages use Docusaurus document cards and sidebars include their directories', async () => {
   for (const file of [
-    'methodology/index.md', 'methodology/case-studies/index.md', 'research/index.md', 'website/index.md', 'legal/index.md',
+    'practice/index.md', 'practice/case-studies/index.md', 'practice/discussions/index.md', 'research/index.md', 'website/index.md', 'legal/index.md',
   ]) {
     const source = await read(`content/${file}`);
     assert.match(source, /import DocCardList from '@theme\/DocCardList';/u, `${file} should render its category children`);
@@ -97,7 +100,7 @@ test('category pages use Docusaurus document cards and sidebars include their di
 
   const sidebars = await read('sidebars.ts');
   for (const [category, docId] of Object.entries({
-    methodology: 'methodology/index',
+    practice: 'practice/index',
     research: 'research/index',
     website: 'website/index',
     legal: 'legal/index',
@@ -108,17 +111,18 @@ test('category pages use Docusaurus document cards and sidebars include their di
   assert.match(sidebars, /activityLogYears\.map[\s\S]*?dirName: `activity-log\/\$\{year\}`/u, 'Activity Log year and month items should remain generated');
   assert.match(activityIndex, /pagination_prev: null[\s\S]*?pagination_next: null/u, 'Activity Log overview should not paginate into a month');
   for (const docId of [
-    'methodology/task-management', 'research/task-management-validation',
-    'methodology/case-studies/index', 'methodology/case-studies/activity-log-automation',
-    'methodology/case-studies/activity-log-automation-details',
+    'practice/task-management', 'research/task-management-validation',
+    'practice/case-studies/index', 'practice/case-studies/activity-log-automation',
+    'practice/case-studies/activity-log-automation-details',
+    'practice/discussions/index', 'practice/discussions/ds-930-review',
     'website/site-guide', 'website/site-policy',
     'legal/privacy-policy', 'legal/cookie-policy', 'legal/terms-of-use', 'legal/copyright-license',
   ]) {
     assert.match(sidebars, new RegExp(`id: '${docId}'`, 'u'), `${docId} should appear in its sidebar`);
   }
-  assert.match(await read('content/methodology/index.md'), /\[実践事例\]\(\/docs\/methodology\/case-studies\)/u, 'Methodology should link to its case studies');
-  const introduction = await read('content/methodology/case-studies/activity-log-automation.md');
-  const details = await read('content/methodology/case-studies/activity-log-automation-details.md');
+  assert.match(await read('content/practice/index.md'), /\[実践事例\]\(\/docs\/practice\/case-studies\)/u, 'Practice should link to its case studies');
+  const introduction = await read('content/practice/case-studies/activity-log-automation.md');
+  const details = await read('content/practice/case-studies/activity-log-automation-details.md');
   assert.match(introduction, /\[Activity Log の詳細\]\(\.\/activity-log-automation-details\)/u, 'the introduction should link to its technical details');
   assert.doesNotMatch(introduction, /github\.com|Validator|Task Handler|workflow_dispatch/u, 'the general introduction should avoid implementation terms and docs links');
   assert.doesNotMatch(introduction, /タスク管理をするのではなく/u, 'the general introduction should not include the repeated site-wide motto');
@@ -126,7 +130,7 @@ test('category pages use Docusaurus document cards and sidebars include their di
   assert.match(introduction, /```mermaid\nflowchart TD[\s\S]*?問題あり[\s\S]*?公開せず保留/u, 'the general introduction should show the publication flow and hold path');
   assert.match(details, /```mermaid\nflowchart TD/u, 'the details page should retain its processing diagram');
   assert.match(details, /docs\/procedures\/activity-log-issue-registration\.md/u, 'the details page should retain operational references');
-  assert.match(sidebars, /label: 'Activity Log の自動運用',[\s\S]*?id: 'methodology\/case-studies\/activity-log-automation-details'/u, 'the details page should be nested below the case study');
+  assert.match(sidebars, /label: 'Activity Log の自動運用',[\s\S]*?id: 'practice\/case-studies\/activity-log-automation-details'/u, 'the details page should be nested below the case study');
 });
 
 test('sidebars stay within their content groups and About is the last internal navbar item', async () => {
@@ -140,7 +144,7 @@ test('sidebars stay within their content groups and About is the last internal n
     read('content/contact.md'),
     read('content/website/site-guide.md'),
   ]);
-  const aboutSection = sidebars.slice(sidebars.indexOf('aboutSidebar:'), sidebars.indexOf('methodologySidebar:'));
+  const aboutSection = sidebars.slice(sidebars.indexOf('aboutSidebar:'), sidebars.indexOf('practiceSidebar:'));
   assert.match(aboutSection, /about\/index/u);
   assert.doesNotMatch(aboutSection, /about\/(?:overview|philosophy|environment)/u, 'only the Profile page should appear in its sidebar');
   assert.doesNotMatch(profile, /DocCardList/u, 'the Profile page should not force links to other categories');

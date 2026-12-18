@@ -1,8 +1,8 @@
 ---
 title: 実践事例
-description: 方法論を個人の開発・運用に適用した事例。
-displayed_sidebar: methodologySidebar
-slug: /methodology/case-studies
+description: 進め方を個人の開発・運用に適用した事例。
+displayed_sidebar: practiceSidebar
+slug: /practice/case-studies
 ---
 
 # 実践事例

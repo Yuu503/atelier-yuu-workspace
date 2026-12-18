@@ -142,7 +142,7 @@ const config: Config = {
         redirects: [
           {from: '/docs/activity-log-guidelines', to: '/docs/activity-log'},
           {from: '/docs/activity-log/operations', to: '/docs/activity-log'},
-          {from: '/docs/methodology/practice-and-research', to: '/docs/methodology'},
+          {from: '/docs/methodology/practice-and-research', to: '/docs/practice'},
           {from: '/blog', to: latestActivityDoc},
           {from: '/blog/page/2', to: '/docs/activity-log/2026/2026-10'},
           {from: ['/blog/archive', '/blog/tags'], to: latestActivityDoc},
@@ -170,7 +170,7 @@ const config: Config = {
         {to: '/docs/overview', label: 'Overview', position: 'left'},
         {to: '/docs/site-guide', label: 'Site Guide', position: 'left'},
         {to: '/docs/philosophy', label: 'Philosophy', position: 'left'},
-        {to: '/docs/methodology', label: 'Methodology', position: 'left'},
+        {to: '/docs/practice', label: 'Practice', position: 'left'},
         {to: '/docs/research', label: 'Research', position: 'left'},
         {
           type: 'docSidebar',
@@ -204,7 +204,7 @@ const config: Config = {
           title: 'Contents',
           items: [
             {label: 'Philosophy', to: '/docs/philosophy'},
-            {label: 'Methodology', to: '/docs/methodology'},
+            {label: 'Practice', to: '/docs/practice'},
             {label: 'Research', to: '/docs/research'},
             {label: 'AI-Driven Development', to: '/docs/ai-driven-development'},
             {label: 'Activity Log', to: '/docs/activity-log'},
