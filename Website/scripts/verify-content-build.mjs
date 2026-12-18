@@ -20,6 +20,19 @@ const publicRoutes = [
   'docs/privacy-policy/index.html', 'docs/cookie-policy/index.html',
   'docs/terms-of-use/index.html', 'docs/copyright-license/index.html', 'docs/site-policy/index.html',
   'docs/website/index.html', 'docs/legal/index.html',
+  'docs/ai-driven-development/index.html',
+  'docs/ai-driven-development/01-what-is-ai-driven-development/index.html',
+  'docs/ai-driven-development/02-principles/index.html',
+  'docs/ai-driven-development/03-development-environment/index.html',
+  'docs/ai-driven-development/04-workflow-design/index.html',
+  'docs/ai-driven-development/05-continuous-improvement/index.html',
+  'docs/ai-driven-development/06-agent-collaboration/index.html',
+  'docs/ai-driven-development/07-evaluation/index.html',
+  'docs/ai-driven-development/08-practice-and-research/index.html',
+  'docs/ai-driven-development/09-future-outlook/index.html',
+  'docs/ai-driven-development/references/index.html',
+  'docs/ai-driven-development/references/human-ai-collaboration/index.html',
+  'docs/ai-driven-development/references/ds-930/index.html',
 ];
 
 for (const route of publicRoutes) {
@@ -74,6 +87,7 @@ for (const file of activityLog.monthFiles) {
 }
 
 const categoryPages = [
+  ['docs/ai-driven-development/references/index.html', '/docs/ai-driven-development/references', ['/docs/ai-driven-development/references/human-ai-collaboration', '/docs/ai-driven-development/references/ds-930']],
   ['docs/methodology/index.html', '/docs/methodology', ['/docs/task-management', '/docs/methodology/case-studies']],
   ['docs/methodology/case-studies/index.html', '/docs/methodology/case-studies', ['/docs/methodology/case-studies/activity-log-automation']],
   ['docs/research/index.html', '/docs/research', ['/docs/task-management-validation']],
@@ -104,6 +118,7 @@ assert.ok(methodologyPage.includes(
 'Methodology must link to the Workspace publication Workflow source');
 
 const sidebarCases = [
+  ['docs/ai-driven-development/references/ds-930/index.html', ['/docs/ai-driven-development/02-principles', '/docs/ai-driven-development/references/human-ai-collaboration', '/docs/ai-driven-development/references/ds-930'], ['/docs/task-management']],
   ['docs/methodology/case-studies/activity-log-automation/index.html', ['/docs/methodology/case-studies/activity-log-automation', '/docs/methodology/case-studies/activity-log-automation-details'], []],
   ['docs/about/index.html', ['/docs/about'], ['/docs/overview', '/docs/philosophy', '/docs/environment']],
   ['docs/website/index.html', ['/docs/website', '/docs/site-guide', '/docs/site-policy'], ['/docs/contact', '/docs/brand-colors']],

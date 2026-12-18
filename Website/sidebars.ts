@@ -48,6 +48,7 @@ const sidebars: SidebarsConfig = {
           link: {type: 'doc', id: 'ai-driven-development/references/index'},
           items: [
             {type: 'doc', id: 'ai-driven-development/references/human-ai-collaboration'},
+            {type: 'doc', id: 'ai-driven-development/references/ds-930'},
           ],
         },
       ],
