@@ -1,9 +1,9 @@
 # Atelier Yuu 個人Docs
 
 > 作成日: 2026-12-06 JST  
-> 更新日: 2026-12-13 JST  
+> 更新日: 2026-12-18 JST  
 > 作成者: Codex  
-> 更新者: Claude Code（2026-12-13、研究記録方針の追加）
+> 更新者: Claude Code（2026-12-18、基本方針ギャップ点検の記録を追加）
 
 Atelier Yuu個人の実践方法、契約依存の運用、調査知見を管理します。Websiteは公開・紹介層、個人Workspace Docsは再利用する実践方法の編集正本です。共有原則はAteliers Workspace、Hub自体の構成・実装・運用契約はHubのroot Docs、活動値・接続・絶対path・稼働状態・スケジュール値はLocalに置きます。
 
@@ -16,6 +16,7 @@ Atelier Yuu個人の実践方法、契約依存の運用、調査知見を管理
 - [Websiteカテゴリー選定Workflow](workflows/website-category-selection-workflow.md): 読者が探す目的とWebsiteの既存構成に沿って配置
 - [公開Activity Log記録Manual](manuals/activity-log-operations.md): 月次Markdownを正本とする個人Websiteの公開記録
 - [Activity Log更新Procedure](procedures/website-activity-log-update-procedure.md): 依頼の検証、月次正本の更新、公開確認の安全な流れ
+- [AI駆動開発 基本方針ギャップ点検の記録](reports/ai-driven-development-gap-check/README.md): 基本方針に沿った取り組み・定義・公開文書の有無を確かめた実行記録（1回1ファイル）
 
 Websiteは公開・紹介層で、Workspace Docsの正本を直接表示しません。読者に必要な補足はWebsite固有コンテンツからGitHub上の正本へ案内します。Website固有のIssue Form・登録Procedure・Validator・Handler契約は `Website/` に残し、同じ責務へ統合しません。Website固有の公開範囲、route、CI、過去の直接掲載撤回は[公開・CI設計](design/website-publication-and-ci-design.md)を参照してください。
 
