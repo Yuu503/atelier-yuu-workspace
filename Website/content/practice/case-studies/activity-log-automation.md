@@ -1,8 +1,8 @@
 ---
 title: Activity Log の自動運用
 description: 技術活動を振り返り、公開できる記録として残すための取り組みを紹介します。
-displayed_sidebar: methodologySidebar
-slug: /methodology/case-studies/activity-log-automation
+displayed_sidebar: practiceSidebar
+slug: /practice/case-studies/activity-log-automation
 ---
 
 # Activity Log の自動運用

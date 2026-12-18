@@ -1,8 +1,8 @@
 ---
 title: Activity Log の詳細
 description: 活動の選別、記録の更新、公開までの仕組みと検証内容。
-displayed_sidebar: methodologySidebar
-slug: /methodology/case-studies/activity-log-automation-details
+displayed_sidebar: practiceSidebar
+slug: /practice/case-studies/activity-log-automation-details
 ---
 
 # Activity Log の詳細

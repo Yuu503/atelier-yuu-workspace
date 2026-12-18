@@ -37,12 +37,13 @@ npm run build
 
 ## コンテンツとActivity Logの更新
 
-- `content/about/`, `content/methodology/`, `content/research/`: プロフィール、方法論、調査・技術検証
+- `content/about/`, `content/practice/`, `content/research/`: プロフィール、実践、調査・技術検証
 - `content/website/`, `content/legal/`: サイト案内・運営と法的情報
 - `content/contact.md`: 独立した問い合わせ案内
 - `AI-INDEX.md`: AI向けコンテンツ索引
-- `content/methodology/task-management.md`, `content/research/task-management-validation.md`: タスク管理の考え方と技術検証
-- `content/methodology/case-studies/`: 方法論の実践事例。Activity Log 自動運用の紹介と、カテゴリ内のページ一覧を掲載します。
+- `content/practice/task-management.md`, `content/research/task-management-validation.md`: タスク管理の考え方と技術検証
+- `content/practice/discussions/`: 人間と AI の検討記録。
+- `content/practice/case-studies/`: 実践事例。Activity Log 自動運用の紹介と、カテゴリ内のページ一覧を掲載します。
 - `../Docs/workflows/personal-practice-and-research-publication.md`, `../Docs/manuals/activity-log-operations.md`: 個人Workspace Docsの編集正本です。Website概要から必要な読者向けにGitHub上の正本へ案内します。
 - `content/activity-log/YYYY/YYYY-MM.md`: Activity Logの月次正本。個人の技術的な活動を選別し、記録規約に従って記載します。
 - `scripts/activity-log-data.mjs`, `scripts/prepare-activity-log.mjs`: 月次Markdownの読み込み・検証とトップページ用データの生成。

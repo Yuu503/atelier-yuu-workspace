@@ -18,7 +18,7 @@ slug: /site-guide
 | Atelier Yuuの全体像を手短に知りたい | [Overview](/docs/overview) |
 | プロフィールや活動背景を知りたい | [About](/docs/about) |
 | 大切にしている考え方を知りたい | [Philosophy](/docs/philosophy) |
-| 個人の開発・運用の進め方を知りたい | [Methodology](/docs/methodology) |
+| 方針を実際にどう進めているかを知りたい | [Practice](/docs/practice) |
 | 技術検証の内容と限界を知りたい | [Research](/docs/research) |
 | 最近の活動を読みたい | [Activity Log](/docs/activity-log) |
 | サイトの運営目的や公開範囲を知りたい | [Website Management](/docs/site-policy) |
@@ -30,7 +30,7 @@ slug: /site-guide
 
 - **About**: プロフィールや活動背景など、運営者についての情報。
 - **Philosophy**: 活動で大切にする考え方。
-- **Methodology**: 個人の開発・運用で試している方法。
+- **Practice**: 方針を実際の活動でどう進めているか。進め方、実践事例、検討記録。
 - **Research**: 技術調査、検証、実践事例とその限界。
 - **Activity Log**: 公開できる活動・学習の月次記録。更新は任意です。
 - **サイト運営**: プライバシー、Cookie、利用条件、著作権、運営方針、連絡先。

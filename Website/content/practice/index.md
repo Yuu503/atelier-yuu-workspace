@@ -1,15 +1,21 @@
 ---
-title: Methodology
-description: 個人の開発・運用を記録し、振り返るための進め方。
-displayed_sidebar: methodologySidebar
-slug: /methodology
+title: Practice
+description: 方針を実際の活動でどう進めているか。進め方、実践事例、検討記録。
+displayed_sidebar: practiceSidebar
+slug: /practice
 ---
 
-# 方法論
+# 実践
 
 > 作成日: 2026-11-28
-> 更新日: 2026-11-30
-> 作成者: Codex
+> 更新日: 2026-12-19
+> 作成者: Codex, Claude
+
+[Philosophy](/docs/philosophy) や [AI駆動開発の取り組み](/docs/ai-driven-development) で述べた考え方を、実際の活動でどう進めているかを紹介します。方針を書くだけでなく、方針を守るために何をしているかを示すことを目的にしています。
+
+- **進め方**: タスク管理や記録の分け方など、繰り返し使っている進め方。
+- **[実践事例](/docs/practice/case-studies)**: 進め方を実際の仕組みや運用に適用した事例。
+- **[検討記録](/docs/practice/discussions)**: 人間と AI が方針や設計を検討し、合意に至った経緯の記録。
 
 ## 小さく記録して、次に活かす
 
@@ -30,8 +36,6 @@ slug: /methodology
 調査から公開可能な知見を選ぶ方法は、個人Workspaceの[実践・調査公開Workflow](https://github.com/Yuu503/atelier-yuu-workspace/blob/main/Docs/workflows/personal-practice-and-research-publication.md)を参照してください。このページは読者向けの概要を保ち、Workflowの編集正本を複製しません。
 
 タスク管理の方法や記録の分け方は[タスク管理の方法](./task-management)にまとめています。実際の技術検証とその限界は[定期実行と活動記録の技術検証](/docs/task-management-validation)を参照してください。
-
-方法を実際の仕組みに適用した事例は[実践事例](/docs/methodology/case-studies)にまとめています。
 
 import DocCardList from '@theme/DocCardList';
 

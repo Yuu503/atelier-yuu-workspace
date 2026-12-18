@@ -37,7 +37,7 @@ C# / .NET を中心としたソフトウェア開発を経験し、現在は技�
 - クラウドAIとローカルAIの使い分けや連携
 - 長期的な研究テーマとしての[再帰的自己開発](/docs/research/recursive-self-development)と[自動修復](/docs/research/auto-repair)
 
-実践中の取り組みと、研究・検討段階のテーマを分けて紹介しています。関連する記録は、[Methodology](/docs/methodology)、[Research](/docs/research)、[Activity Log](/docs/activity-log)をご覧ください。
+実践中の取り組みと、研究・検討段階のテーマを分けて紹介しています。関連する記録は、[Practice](/docs/practice)、[Research](/docs/research)、[Activity Log](/docs/activity-log)をご覧ください。
 
 ## 専門領域・強み
 
@@ -95,7 +95,7 @@ C# / .NET を中心としたソフトウェア開発を経験し、現在は技�
 
 - [GitHub](https://github.com/Yuu503)
 - [Overview](/docs/overview)
-- [Methodology](/docs/methodology)
+- [Practice](/docs/practice)
 - [Research](/docs/research)
 - [Activity Log](/docs/activity-log)
 - [このサイトのソースコード](https://github.com/Yuu503/atelier-yuu-website)

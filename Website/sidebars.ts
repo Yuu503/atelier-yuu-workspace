@@ -57,29 +57,37 @@ const sidebars: SidebarsConfig = {
   aboutSidebar: [
     {type: 'doc', id: 'about/index', label: 'プロフィール'},
   ],
-  methodologySidebar: [
+  practiceSidebar: [
     {
       type: 'category',
-      label: '方法論',
-      link: {type: 'doc', id: 'methodology/index'},
+      label: '実践',
+      link: {type: 'doc', id: 'practice/index'},
       items: [
-        {type: 'doc', id: 'methodology/task-management'},
+        {type: 'doc', id: 'practice/task-management'},
         {
           type: 'category',
           label: '実践事例',
-          link: {type: 'doc', id: 'methodology/case-studies/index'},
+          link: {type: 'doc', id: 'practice/case-studies/index'},
           items: [
             {
               type: 'category',
               label: 'Activity Log の自動運用',
-              link: {type: 'doc', id: 'methodology/case-studies/activity-log-automation'},
-              items: [{type: 'doc', id: 'methodology/case-studies/activity-log-automation-details'}],
+              link: {type: 'doc', id: 'practice/case-studies/activity-log-automation'},
+              items: [{type: 'doc', id: 'practice/case-studies/activity-log-automation-details'}],
             },
             {
               type: 'doc',
-              id: 'methodology/case-studies/nuget-package-feed-poc',
+              id: 'practice/case-studies/nuget-package-feed-poc',
               label: '独自 NuGet フィードの技術検証',
             },
+          ],
+        },
+        {
+          type: 'category',
+          label: '検討記録',
+          link: {type: 'doc', id: 'practice/discussions/index'},
+          items: [
+            {type: 'doc', id: 'practice/discussions/ds-930-review'},
           ],
         },
       ],

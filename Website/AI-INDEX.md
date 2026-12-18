@@ -11,9 +11,10 @@
 | 役割 | 正本 | 注意点 |
 | --- | --- | --- |
 | プロフィール・概要・考え方・公開環境 | `content/about/index.md`, `content/about/overview.md`, `content/about/philosophy.md`, `content/about/environment.md` | `index.md` がカテゴリ入口。経歴・活動を推測で補わない |
-| 方法論・タスク管理 | `content/methodology/index.md`, `content/methodology/task-management.md` | 前者は進め方、後者はタスク管理の考え方 |
+| 実践・タスク管理 | `content/practice/index.md`, `content/practice/task-management.md` | 前者は進め方、後者はタスク管理の考え方 |
 | AI駆動開発の取り組み | `content/ai-driven-development/index.md`, `content/ai-driven-development/01-what-is-ai-driven-development.md` 〜 `09-future-outlook.md` | 独立した入口、基本文書9章、参考文献（`content/ai-driven-development/references/`）。構成・進捗は [`docs/design/ai-driven-development-document-structure.md`](docs/design/ai-driven-development-document-structure.md) を参照 |
-| 方法論の実践事例 | `content/methodology/case-studies/index.md`, `content/methodology/case-studies/activity-log-automation.md` | Activity Log 自動運用を設計思想・確認済みの証跡・未検証範囲とともに紹介 |
+| 検討記録 | `content/practice/discussions/index.md`, `content/practice/discussions/ds-930-review.md` | 人間と AI の検討の経緯。最初の見立て、指摘、取り下げた判断、合意、未着手を記録 |
+| 実践事例 | `content/practice/case-studies/index.md`, `content/practice/case-studies/activity-log-automation.md` | Activity Log 自動運用を設計思想・確認済みの証跡・未検証範囲とともに紹介 |
 | 調査・技術検証 | `content/research/index.md`, `content/research/task-management-validation.md` | 結果、報告、未検証の条件を区別 |
 | サイト案内・運営 | `content/website/index.md`, `content/website/site-guide.md`, `content/website/site-policy.md` | 公開設定と承認済み方針に基づいて更新 |
 | ブランドカラー・テーマ実装 | `docs/design/brand-colors.md`, `src/css/custom.css`, `src/pages/index.module.css` | 内部の実装参照。配色変更やWCAG適合宣言の根拠にはせず、実際の検証を別途行う |

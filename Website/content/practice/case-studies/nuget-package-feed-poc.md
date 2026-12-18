@@ -1,8 +1,8 @@
 ---
 title: 独自 NuGet フィードの技術検証
 description: 正式構築の前に、小規模な PoC でパッケージ配布の不確実性を確認した事例です。
-displayed_sidebar: methodologySidebar
-slug: /methodology/case-studies/nuget-package-feed-poc
+displayed_sidebar: practiceSidebar
+slug: /practice/case-studies/nuget-package-feed-poc
 ---
 
 # 独自 NuGet フィードの技術検証
