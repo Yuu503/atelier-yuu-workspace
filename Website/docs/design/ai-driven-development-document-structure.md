@@ -1,7 +1,7 @@
 # AI駆動開発の取り組み — 文書構造
 
 > 作成日: 2026-12-16 JST<br />
-> 更新日: 2026-12-17 JST<br />
+> 更新日: 2026-12-18 JST<br />
 > 作成者: Codex
 
 ## 目的と配置
@@ -132,3 +132,14 @@ AI駆動開発の思想・方法論・環境設計・実践および研究活動
 ## 2026-12-17 ガバナンスと情報管理の追記
 
 提供原稿を2.7（社会的責任）、3.5（記録の分類）、3.8（情報管理）、5.6（ポリシー改善）、8.9（教育と研究）に反映。組織規程の制定や認証・適合性の評価は含まない。ページ構造の第9章と反映状況の第8章を復元。既知の /docs/methodology/index.html カード一覧検査は最終工程で確認する。
+
+## 2026-12-18 参考文献の追加
+
+独立sidebar内で既存9章を「基本文書」としてまとめ、「参考文献」カテゴリと記事を追加する。基本文書の物理パス、文書ID、公開routeは維持する。入口から参考文献へ案内する。
+
+| ページ | Website content path | 公開 route |
+| --- | --- | --- |
+| 参考文献 | `content/ai-driven-development/references/index.md` | `/docs/ai-driven-development/references` |
+| AIの協働に関する考え方 | `content/ai-driven-development/references/human-ai-collaboration.md` | `/docs/ai-driven-development/references/human-ai-collaboration` |
+
+公開記事では外部研究の成果・限界とAtelier Yuuの考察を区別する。参考文献の入口はDocCardListで記事へ案内する。
