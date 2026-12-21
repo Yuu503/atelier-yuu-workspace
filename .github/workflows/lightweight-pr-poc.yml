@@ -1,0 +1,25 @@
+name: Lightweight PR PoC (isolated)
+on:
+  pull_request:
+    branches: [work/64-lightweight-pr-poc-base-20261221]
+  push:
+    branches: [work/64-lightweight-pr-poc-base-20261221]
+    paths: ['Docs/reports/ai-driven-development-gap-check/**']
+permissions:
+  contents: read
+jobs:
+  report-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate only eligible report
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git show "$BASE:.github/poc/validate-report.mjs" > "$RUNNER_TEMP/validate-report.mjs"
+          node "$RUNNER_TEMP/validate-report.mjs" "$BASE" "$HEAD"
