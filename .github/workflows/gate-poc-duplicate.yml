@@ -1,0 +1,12 @@
+name: Phase 3 duplicate check PoC
+on:
+  pull_request:
+    branches: [work/64-gate-poc-base-20261221]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    name: phase3-poc-quality-gate
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Synthetic duplicate check for isolated PoC"
