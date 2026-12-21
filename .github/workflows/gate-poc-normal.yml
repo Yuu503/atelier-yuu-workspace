@@ -10,6 +10,8 @@ jobs:
   build:
     name: poc-normal-build
     runs-on: ubuntu-latest
+    outputs:
+      route: ${{ steps.scope.outputs.route }}
     timeout-minutes: 15
     env:
       BASE: ${{ github.event.pull_request.base.sha }}
@@ -93,3 +95,24 @@ jobs:
           verify_route /docs/methodology/practice-and-research '/docs/practice'
         working-directory: Website
 
+      - name: Validate lightweight report from base
+        if: steps.scope.outputs.route == 'light'
+        run: |
+          git show "$BASE:.github/poc/validate-report.mjs" > "$RUNNER_TEMP/validate-report.mjs"
+          node "$RUNNER_TEMP/validate-report.mjs" "$BASE" "$HEAD"
+      - name: Stop high-risk configuration changes
+        if: steps.scope.outputs.route == 'high'
+        run: exit 1
+  gate:
+    name: phase3-poc-quality-gate
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: always()
+    steps:
+      - name: Require successful classified validation
+        env:
+          RESULT: ${{ needs.build.result }}
+          ROUTE: ${{ needs.build.outputs.route }}
+        run: |
+          test "$RESULT" = success
+          case "$ROUTE" in light|normal) ;; *) exit 1;; esac
