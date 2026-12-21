@@ -1,1 +1,0 @@
-Synthetic mixed-change negative test only. Do not merge.
