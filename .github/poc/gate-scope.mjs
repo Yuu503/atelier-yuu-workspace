@@ -1,0 +1,14 @@
+import {execFileSync} from 'node:child_process';
+import {appendFileSync} from 'node:fs';
+const [base,head]=process.argv.slice(2);
+if(![base,head].every(x=>/^[0-9a-f]{40}$/.test(x??''))) throw Error('Expected full SHA');
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:10*1024*1024});
+git('merge-base','--is-ancestor',base,head);
+const raw=git('diff','--name-status','-z','--no-renames',base,head,'--').split('\0');raw.pop();
+if(!raw.length||raw.length%2) throw Error('Missing/invalid diff');
+const changes=[];for(let i=0;i<raw.length;i+=2)changes.push({type:raw[i],path:raw[i+1]});
+const report=/^Docs\/reports\/ai-driven-development-gap-check\/\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u;
+const high=changes.some(c=>c.path.startsWith('.github/')||c.path==='AGENTS.md'||c.path.startsWith('Docs/workflows/')||c.path.startsWith('Docs/policies/'));
+const route=high?'high':changes.length===1&&changes[0].type==='A'&&report.test(changes[0].path)&&git('ls-tree',head,'--',changes[0].path).startsWith('100644 blob ')?'light':'normal';
+console.log(JSON.stringify({base,head,route,changes}));
+if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'route='+route+'\n');

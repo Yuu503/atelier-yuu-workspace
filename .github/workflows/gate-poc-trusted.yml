@@ -1,0 +1,51 @@
+name: Phase 3 gate PoC (trusted)
+on:
+  pull_request_target:
+    branches: [work/64-gate-poc-base-20261221]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  gate:
+    name: phase3-poc-quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout trusted base
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changes from trusted base
+        id: scope
+        run: |
+          git fetch --no-tags origin "$HEAD"
+          node .github/poc/gate-scope.mjs "$BASE" "$HEAD"
+      - name: Check lightweight report
+        if: steps.scope.outputs.route == 'light'
+        run: node .github/poc/validate-report.mjs "$BASE" "$HEAD"
+      - name: Require existing normal verification
+        if: steps.scope.outputs.route == 'normal'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/poc/gate-wait.mjs
+      - name: Explicitly stop protected configuration changes
+        if: steps.scope.outputs.route == 'high'
+        run: |
+          echo "High-risk configuration changes require separate conditions; not authorized by PoC"
+          exit 1
+      - name: Verify route selected
+        if: always()
+        env:
+          ROUTE: ${{ steps.scope.outputs.route }}
+        run: |
+          case "$ROUTE" in light|normal|high) ;; *) exit 1;; esac
