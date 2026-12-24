@@ -1,8 +1,8 @@
 # Atelier Yuu Workspace 個人活動補足
 
 > 作成日: 2026-12-06 JST  
-> 更新日: 2026-12-06 JST  
-> 作成者: Codex
+> 更新日: 2026-12-24 JST  
+> 作成者: Codex / ChatGPT
 
 Atelier Yuuの個人活動に限る補足です。Ateliers Workspaceが定める[共通開発規約](https://github.com/Ateliers-Dev/ateliers-workspace/blob/main/AGENTS.md)と[共通Docs](https://github.com/Ateliers-Dev/ateliers-workspace/tree/main/Docs)に従い、対象Repository固有の規約も適用します。この文書は組織共通基準を上書きしません。共有基準の編集正本はAteliers WorkspaceのDocsです。
 
@@ -24,4 +24,5 @@ Atelier Yuuの個人活動に限る補足です。Ateliers Workspaceが定める
 
 ## mainへの変更経路
 
-変更ファイルと認証主体に基づく直接push / PRの判断は[Main Branch Change Workflow](Docs/workflows/main-branch-change-workflow.md)に従います。認証主体`Yuu503`のみ、一般文書だけをmainへ直接commit・pushできます。その他の認証主体は文書編集でもPR必須です。Docusaurus、実行コード、GitHub Actions、Workflow、混在変更は認証主体を問わずPR必須です。強制pushとmain削除は禁止です。
+本Repositoryのmain変更は[Main Branch Change Workflow](Docs/workflows/main-branch-change-workflow.md)に従い、認証主体を問わずPRで行います。原則はCI・独立レビューと共通品質ゲートの成功です。限定した点検報告の新規追加および既存の専用Activity Log自動化は、同Workflowの軽量・自動経路を使えます。条件を満たすPRは合意された権限内でマージできます。mainへの直接push、強制push、main削除は禁止します。この規約は他Repositoryへ自動適用しません。
+

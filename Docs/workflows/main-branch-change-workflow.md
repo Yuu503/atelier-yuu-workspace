@@ -1,53 +1,65 @@
 # Main Branch Change Workflow
 
 > 作成日: 2026-12-10 JST  
-> 更新日: 2026-12-11 JST
-> 作成者: Codex
+> 更新日: 2026-12-24 JST
+> 作成者: Codex / ChatGPT
 
 ## Workflow図
 
-### main変更経路の選択
-
 ```mermaid
 flowchart TD
-  A["mainへの変更案を受け取る"] --> B["GitHubの認証主体と変更ファイルを確認"]
-  B --> C{"変更は一般文書だけか"}
-  C -->|はい| D{"認証主体はYuu503か"}
-  D -->|はい| E["一般文書はmainへ直接push可能"]
-  D -->|いいえ| F["PRを作成"]
-  C -->|いいえ| F
-  F --> G["Website test・build・route smoke testを実行"]
-  G --> H{"PR確認が成功したか"}
-  H -->|いいえ| I["失敗を解消し再確認、または判断点を引き渡す"]
+  A["mainへの変更案・公開適合性の確認"] --> B["専用branchからPRを作成"]
+  B --> C{"限定された変更経路に該当するか"}
+  C -->|点検報告1件の追加| L["軽量検査"]
+  C -->|認証済みActivity Log自動化| I["既存の自動検証"]
+  C -->|その他・判断不能| N["通常CIと独立レビュー"]
+  L --> G{"共通ゲート・適用される品質条件を満たすか"}
   I --> G
-  H -->|はい| J["PR経由でmerge"]
-  E --> K["main push後の既存deploy条件を確認"]
-  J --> K
-  K --> L["実施・検証結果を記録"]
+  N --> G
+  G -->|いいえ| F["修正または停止して引き継ぐ"]
+  F --> B
+  G -->|はい| M["PRをmerge"]
+  M --> P["必要な公開確認・活動記録"]
 ```
 
-## 適用する変更経路
+## 適用範囲と目的
 
-このWorkflowは `main` の変更経路を定めます。例外主体はGitHubの認証主体 `Yuu503`（`yuu503`）だけです。Git commitのauthor/committer名やメールアドレスは認証主体の代わりになりません。
+このWorkflowは `Yuu503/atelier-yuu-workspace` の `main` への変更に限って適用します。別Repository、サンプル、PoC、MVP、製品に一律適用する規約ではありません。品質保証水準は活動環境、成果物の種類・提供段階、公開範囲、影響・回復コスト、法令・契約上の要件と検証費用を踏まえて設計します。
 
-| 変更 | Yuu503 | その他の認証主体 |
+PRは、main反映前の差分確認、必要な検証とレビュー、変更の受入判断を結び付ける手段です。PRの存在そのものを品質保証としません。個人運用では品質上の価値に見合わない検証や手動レビューを増やさず、影響の小さい定型の報告を軽量化します。
+
+## mainへの変更経路
+
+すべての変更を専用branchからPR経由で反映します。人間・AI・自動化を同じ基本条件で扱い、認証の共有を理由に条件を免除しません。GitHub上の認証主体とcommit authorは別です。
+
+| 経路 | 適用条件 | マージ前の条件 |
 | --- | --- | --- |
-| 一般文書だけ（root `AGENTS.md`、root `README.md`、`Docs/**`） | 直接commit・push可 | PR必須 |
-| Docusaurus関連（`Website/**`） | PR必須 | PR必須 |
-| 実行コード、設定、依存関係、GitHub Actions（`.github/**` を含む） | PR必須 | PR必須 |
-| 上記のいずれかを含む混在変更 | PR必須 | PR必須 |
+| 軽量 | `Docs/reports/ai-driven-development-gap-check/YYYY-MM-DD-<slug>.md` の新規追加1件のみ、通常の非実行Markdown（100644） | 報告の構造・メタデータ・ID・集計の検査と公開可否の自己確認、共通ゲート成功。独立レビューは不要 |
+| Activity Log | 既存の専用GitHub Appの認証済みPR、対象月の月次ファイル1件（新年の初回追加では同年のカテゴリ設定の新規追加を含めて可）だけ | 既存のIssue検証・内容照合・CIと共通ゲート成功。独立レビューは不要 |
+| 通常 | その他すべて。複数変更、既存報告の編集、判別不能、公開文書・コード・設定・規約を含む変更 | CIのtest・build・route smoke testと独立レビュー、共通ゲート成功。Blockを解消し、適用される受入条件を満たす |
+| 通常（高リスク） | Workflow、CI、セキュリティ、認証・権限、AGENTS.mdやポリシー等の変更 | 通常条件に加え、影響・復旧手段・制御の正常系と異常系を必要な深さで検証。恒久的にマージ不能とはしない |
 
-変更ファイルを確認して分類します。一般文書以外を1つでも含む変更はPRにします。PRでは既存のWebsite test、build、route smoke testを通します。文書だけの変更にWebsite buildの再実行を手動要求しません（既存WorkflowがDocs変更を検出して実行する場合はその結果を確認します）。
+Activity Logはマージ後に既存のdeployと公開確認を行います。軽量条件に該当しないものは通常経路とし、構造検査に失敗した報告は修正するまでマージしません。軽量検査は機密情報の不存在、文章品質、点検結果の真偽を保証しません。公開Repositoryへのpush前に公開可能性を確認します。
 
-`Website/**` はこのリポジトリのDocusaurusサイト本体と公開文書を含むため、文書ファイルであってもPR対象です。root `Docs/**` は個人Workspaceの編集文書です。
+独立レビューの対象版・結果はPR又は参照可能な記録で確認します。形式的なPR承認数だけでレビューの独立性を保証できないため、GitHubのrequired approving reviewsは0とし、通常経路の独立レビューは運用規約として扱います。適用される品質条件が満たされ、合意された権限内であれば人間・AIがマージできます。判断を要するリスクや未解決Blockがある場合は止めます。
 
-## mainの保護
+## 技術的な保護と制御上の限界
 
-- 直接pushを認めるのは認証主体 `Yuu503` の一般文書だけです。
-- 変更の作成者をGitのcommit metadataから判定しません。
-- 強制pushと `main` の削除は、認証主体を問わず禁止します。
-- それ以外はPRを通します。Docusaurus、実行コード、Workflow、混在変更を直接pushしません。
-- 例外設定を変更する必要がある場合は、個別のUser `Yuu503` だけを指定します。Repository adminなど広いroleを例外にしません。
+- `Protect main`（ID 28857977）にPR必須、GitHub Actionsの `quality-gate` 必須、最新baseとの整合性（strict）、bypassなしを設定します。設定切替は新CIの正常な実行確認後に行い、設定の実測結果を活動記録に残します。
+- `Main Branch Safety`（ID 29203665）の削除・force push禁止は維持します。
+- 共通CIは `.github/workflows/deploy.yml` の `quality-gate`。通常・Activity Logは既存Website test/build/smoke、軽量は必要な最小限の検査を実行し、失敗・キャンセル・未判別のbuildを通過扱いにしません。
+- 軽量経路の分類と検査は可能な限りbase版のスクリプトで行います。初回導入のbaseに分類スクリプトがない場合は通常経路とします。
+- 共有認証では独立したレビュー担当の身元を技術的には保証できず、管理者による設定変更やPR内でのCI定義の改変にも限界があります。限定された個人運用の残余リスクとして扱い、必要が増した段階で認証の分離や強制機構を再検討します。Hooksはローカル補助に過ぎず、今回は必須化しません。
+- Activity Log自動化の既存Workflowとbuild job名・公開条件は維持します。通常PRのCIが成功しても、独立レビューの代替にはなりません。
+
+## 2026-12-24 JST 隔離PoCの設定・検証記録
+
+本番mainではなく `work/64-gate-poc-base-20261221` のみに適用したRuleset 30428903（bypassなし、PR必須、strict、`phase3-poc-quality-gate` 必須）で確認しました。認証主体の直接pushはHTTP 409で拒否され、通常失敗PR #85と軽量失敗PR #87のマージはHTTP 405で拒否されました。通常成功PR #88はCI成功、軽量成功PR #104はCI成功後に隔離baseへのマージに成功しました。正常な通常PRの本番マージと既存Activity Logの運用確認は別の確認項目です。
+
+## 過去の設定監査記録（旧運用）
+
+以下の2026-12-10/11の記録は当時の設定を示します。現在の方針・実行条件としては使用しません。
+
 
 ## 2026-12-10 JST の設定監査記録
 
@@ -62,15 +74,6 @@ flowchart TD
 
 変更前の画面記録時点では最終設定は未反映でした。以下に2026-12-11 JSTの確定状態を記録します。
 
-## 既存自動運用
-
-`.github/workflows/deploy.yml` はPRとmain pushで動作し、`Website/**` または `Docs/**` の変更を対象にnpm test、Docusaurus build、route smoke testを実行します。main push後は設定に応じてPagesへdeployします。`.github/workflows/activity-log-automation.yml` はActivity Log Issueを検証し、対象記録を専用branchへcommitしてPRを作成し、PR build後にauto-merge、deploy、公表ページを確認します。mainへの直接commitには依存しません。これらのWorkflowは変更せず維持します。
-
-## 制御上の限界
-
-両Repositoryは公開Repositoryです。GitHubの公開Repository向けbranch rulesetでは個別Userのbypassを指定できますが、branch rulesetはファイルpath別のPR必須を適用できません。Push rulesetのファイルpath制限はTeam planのprivate/internal repository向け機能であり、公開Repositoryには適用できません。そのためDocusaurus・コード・Workflow・混在変更のPR必須は、この規約に従って運用します。パス単位の直接push検知は、PR経由を誤認しない軽量な方法を確認できなかったため追加しません。既存のDocusaurus build/testは品質検証として維持します。
-
-
 ## 2026-12-11 JST の最終設定・検証記録
 
 - GitHub Settings画面で従来型Branch protection rulesを確認し、既存ルールがないことを確認しました。Rulesetsとの重複・競合はありません。
@@ -80,3 +83,4 @@ flowchart TD
 - `Yuu503` の個別User bypassにより、認証主体 `Yuu503` は一般文書をmainへ直接pushできます。設定で可能なことを確認し、不要なテストcommitは行っていません。
 - bypassはPR-policy全体に対するもので、GitHub設定ではファイル種別を区別しません。従ってYuu503のDocusaurus・実行コード・Workflowの直接pushを技術的に拒否する仕組みではありません。これらと混在変更は本WorkflowおよびAGENTS.mdに従って必ずPR経由で扱います。path単位の強制と検知Workflowは追加しません（合意済み）。
 - 既存Workflowは変更していません。Activity Log自動更新は専用branchからPRを作成してbuild・auto-merge・deployを行うため、mainへの直接commitに依存しません。既存自動運用への変更はありません。 この監査記録をmainへ反映した際に起動した既存Workflow（run #65）も、build、検査、route smoke test、Pages deployまで成功しました。Activity Log validatorも成功しました。
+
