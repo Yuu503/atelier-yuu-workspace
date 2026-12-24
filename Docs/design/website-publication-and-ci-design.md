@@ -1,8 +1,8 @@
 # Website公開・CI設計
 
 > 作成日: 2026-12-06 JST  
-> 更新日: 2026-12-08 JST
-> 作成者: Codex
+> 更新日: 2026-12-24 JST
+> 作成者: Codex / ChatGPT
 
 ## 所有と公開範囲
 
@@ -25,34 +25,32 @@ Website contentには従来routeを保つslugを使用します。Workspace Docs
 
 ## CI変更検出と実行条件
 
-`dorny/paths-filter` v4.0.3 (`ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d`)を完全SHAで固定します。公式Releaseは署名検証済みcommitです。workflow-level path filterでは対象外PRのWorkflow/required check自体が起動しないため、常に起動する `build` jobのstepで検出し、対象外の変更ではjobを成功させたままnpm、test、build、smoke、artifactをskipします。独自diff解析より既存ActionのPR API比較とGit比較を使う構成が単純です。
+`.github/workflows/deploy.yml` はmainを対象とするPR、main push、workflow_dispatchで起動します。PRでは全件に共通の `quality-gate` を返し、[Main Branch Change Workflow](../workflows/main-branch-change-workflow.md) に定義された経路を適用します。
 
-対象は `Website/**`、`Docs/**`、`.github/workflows/deploy.yml`、`.github/workflows/activity-log-automation.yml` です。`Website/AGENTS.md` と `Website/README.md` の単独変更を除外します。非掲載Docsの変更もbuild/testする粗粒度の初期設定です。Activity Log自動化Workflowの変更はValidator/testに影響し得るため検出対象です。
-
-PRでは `pull-requests: read` を使ってGitHub APIでPR base/headを比較します。main pushではpush eventの `before` SHAとheadの差を取り、複数commit・rename・deletionを含むpushに備えてcheckout履歴全体を取得します。workflow_dispatchでは全検証を強制します。検出失敗は `build` jobをfailureにし、検証不要・成功へ読み替えません。checkoutには `contents: read`、PR差分取得には `pull-requests: read` を与え、Workflow中の既存Actionも確認済みの完全SHAへ固定しています。
+- 通常・Activity Log PRでは従来のnpm test、build、route smoke test、build artifactを実行します。Activity Logの自動化が参照するworkflowファイルと `build` jobを維持します。
+- 軽量PRは新規の点検報告1件のみを対象として、base版の分類と報告構造検査を実行します。Docusaurus生成対象外であるためWebsite build・deployを行いません。
+- PRではGitHubのmerge結果とbase SHAを比較します。main pushではbefore SHAとcheckout SHAを比較し、厳密な軽量条件を満たす場合だけ従来のWebsite buildを省略します。その他のmain pushは従来の `dorny/paths-filter` による対象判定を維持します。workflow_dispatchは全検証を実行します。
+- 分類・検査が失敗すればbuild jobは失敗します。PRの `quality-gate` はbuild成功と経路・検証条件の一致を要求します。
+- checkoutは履歴全体を取得し、認証情報を永続化しません。既存Actionsの完全SHA固定、最小権限、Pages environment、deploy concurrencyを維持します。Pages artifactはWebsite対象変更のmain pushかつ `PAGES_DEPLOY_ENABLED=true` のときのみ作成し、同じ条件でdeployします。PRはdeploy対象外です。
 
 ```mermaid
 flowchart TD
-  E[PR / main push / workflow_dispatch] --> C[checkout + path filter]
-  C -->|検出失敗| F[build failure]
-  C -->|Website変更なし| S[build success\nsetup-node/npm/test/build/smoke/artifact skip]
-  C -->|Website変更あり| N[setup-node + npm ci]
-  M[workflow_dispatch] --> N
-  N --> T[npm test: Activity Log validator]
-  T --> B[Docusaurus build\nroute/content-separation検査]
-  B --> H[production build serve route test]
-  H --> A[build artifact]
-  A --> P{main push and\nPAGES_DEPLOY_ENABLED=true?}
-  P -->|no / PR| X[Pages artifact and deploy skip]
-  P -->|yes| U[Pages artifact upload]
-  U --> D[deploy-pages job]
-  N -->|failure| Q[build failure; no deploy]
-  T -->|failure| Q
-  B -->|failure| Q
-  H -->|failure| Q
+  E[PR / main push / workflow_dispatch] --> C[checkout / route classification]
+  C -->|light| L[report validation]
+  C -->|PR normal or activity| N[npm test / build / smoke]
+  C -->|push normal| F{Website paths changed?}
+  C -->|workflow_dispatch| N
+  F -->|yes| N
+  F -->|no| S[build success]
+  L --> S
+  N --> A[build artifact]
+  A --> S
+  S -->|PR| G[quality-gate]
+  A --> P{main push and Pages enabled?}
+  P -->|yes| D[Pages artifact and deploy]
+  P -->|no| X[deploy skip]
 ```
 
-`build` jobは毎回起動し、required check名を維持します。変更不要の場合はjob successとして完了します。必要なnpm test/build/smokeが失敗した場合、artifact uploadとdeployは実行されません。Pages artifactはWebsite対象変更のmain pushで `PAGES_DEPLOY_ENABLED=true` の場合だけ作成し、deploy jobにも同じ変更検出結果を要求するためartifactなしではdeployされません。PRはdeploy対象外です。既存Pages environment、repository内deploy concurrency、最小deploy権限を維持します。
 
 ## 検証契約
 
@@ -64,3 +62,4 @@ flowchart TD
 - [Docusaurus Markdown links](https://docusaurus.io/docs/markdown-features/links)
 - [dorny/paths-filter README](https://github.com/dorny/paths-filter)
 - [dorny/paths-filter v4.0.3 release](https://github.com/dorny/paths-filter/releases/tag/v4.0.3)
+
