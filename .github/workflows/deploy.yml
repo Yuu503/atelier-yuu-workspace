@@ -184,7 +184,7 @@ jobs:
           path: Website/build
 
   quality-gate:
-    name: quality-gate
+    name: ${{ github.event_name == 'pull_request' && 'quality-gate' || 'non-pr-verification' }}
     if: ${{ always() && github.event_name == 'pull_request' }}
     needs: build
     runs-on: ubuntu-latest
