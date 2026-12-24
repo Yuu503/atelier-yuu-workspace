@@ -56,6 +56,18 @@ Activity Log例外は専用自動化が自身の検証・マージを行う場�
 
 本番mainではなく `work/64-gate-poc-base-20261221` のみに適用したRuleset 30428903（bypassなし、PR必須、strict、`phase3-poc-quality-gate` 必須）で確認しました。認証主体の直接pushはHTTP 409で拒否され、通常失敗PR #85と軽量失敗PR #87のマージはHTTP 405で拒否されました。通常成功PR #88はCI成功、軽量成功PR #104はCI成功後に隔離baseへのマージに成功しました。正常な通常PRの本番マージと既存Activity Logの運用確認は別の確認項目です。
 
+## 2026-12-24 JST 本番切替の設定監査記録
+
+- [PR #105](https://github.com/Yuu503/atelier-yuu-workspace/pull/105) は独立レビュー最終Blockなし、[PR CI](https://github.com/Yuu503/atelier-yuu-workspace/actions/runs/51604110124) が build・quality-gate 成功。main `499e11d967f32c50812a829c8dcd6c2a005eade5` に反映し、[push CI](https://github.com/Yuu503/atelier-yuu-workspace/actions/runs/51604496639) のbuild・Pages deploy成功と公開第4章の追記を確認しました。非PRイベントのスキップされたチェック名はPR必須チェック名とは異なります。
+- その後、Settingsで `Protect main`（28857977）を変更・保存し、再度開いてActive・default/main対象・bypass空・PR必須・承認数0・strict・GitHub Actionsの `quality-gate` 必須を確認しました。
+- `Main Branch Safety`（29203665）は変更していません。Active、bypass空、削除とforce push禁止が維持されました。
+- 隔離試験専用Ruleset（30428903）は試験終了後にDisabledへ切り替え、試験資産・証跡は保持しました。
+- 実運用のActivity Logと点検報告の受入確認は未実施です。自然な次回活動で確認し、Issue #64で結果を追跡します。試験目的で架空の活動記録をmainに追加しません。
+
+### 切替障害時の回復
+
+本番の全PRが誤って停止するなどの障害が確認された場合、利用者または承認された正当な設定変更権限を持つ主体が原因を確認します。必要に応じて `Protect main` の今回の変更（必須チェック一覧への `quality-gate` 追加と個別User Yuu503のAlways allow削除）を切替前の状態に戻します。PR必須・strictおよび `Main Branch Safety` を維持し、通常の運用規約の迂回を許容しません。復元・再設定の経緯と影響を記録し、停止したActivity Log等の再処理・公開結果を確認します。障害回復は恒久的なbypass許可とは区別します。
+
 ## 過去の設定監査記録（旧運用）
 
 以下の2026-12-10/11の記録は当時の設定を示します。現在の方針・実行条件としては使用しません。
