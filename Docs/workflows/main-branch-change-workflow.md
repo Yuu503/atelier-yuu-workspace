@@ -1,7 +1,7 @@
 # Main Branch Change Workflow
 
 > 作成日: 2026-12-10 JST  
-> 更新日: 2026-12-24 JST
+> 更新日: 2026-12-25 JST
 > 作成者: Codex / ChatGPT
 
 ## Workflow図
@@ -63,6 +63,11 @@ Activity Log例外は専用自動化が自身の検証・マージを行う場�
 - `Main Branch Safety`（29203665）は変更していません。Active、bypass空、削除とforce push禁止が維持されました。
 - 隔離試験専用Ruleset（30428903）は試験終了後にDisabledへ切り替え、試験資産・証跡は保持しました。
 - 実運用のActivity Logと点検報告の受入確認は未実施です。自然な次回活動で確認し、Issue #64で結果を追跡します。試験目的で架空の活動記録をmainに追加しません。
+
+### 2026-12-25 JST 自動運用の受入確認
+
+- [Activity Log PR #108](https://github.com/Yuu503/atelier-yuu-workspace/pull/108) が専用GitHub Appの認証主体で作成され、本番Ruleset切替後にマージされました。[PR CI](https://github.com/Yuu503/atelier-yuu-workspace/actions/runs/51625788244) のbuildとquality-gate、[push CI](https://github.com/Yuu503/atelier-yuu-workspace/actions/runs/51626010529) のbuildとdeployは成功しました。[12月24日の公開記録](https://atelier-yuu.dev/docs/activity-log/2026/2026-12#2026-12-24) はHTTP 200で、対象日の記録が生成HTMLに含まれることを確認しました。
+- 実際の週1点検報告による軽量経路の受入確認は引き続き未実施です。点検実行環境の書き込み権限と実行指示の更新は別々に確認します。
 
 ### 切替障害時の回復
 
