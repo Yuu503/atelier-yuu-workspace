@@ -1,6 +1,6 @@
 # Main Branch Change Workflow
 
-> 作成日: 2026-12-10 JST  
+> 作成日: 2026-12-10 JST\
 > 更新日: 2026-12-25 JST
 > 作成者: Codex / ChatGPT
 
